@@ -155,6 +155,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .top .key { padding-inline: 0.8rem; }
   .top .key span { display: none; } /* solo el icono, y el idioma en dos letras */
   .top .key b { display: inline; }
+  .top .key .long { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* para lectores de pantalla */
   .top { gap: 0.6rem; }
   .steps li { grid-template-columns: 3rem minmax(0, 1fr); }
   .code { flex-direction: column; align-items: stretch; padding: 0.9rem; }
