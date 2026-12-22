@@ -21,7 +21,7 @@ const facts = [
         `${(release.bytes / 1e6).toLocaleString(locale, { maximumFractionDigits: 1 })} MB`,
         `v${release.version}, ${new Date(release.date).toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" })}`,
       ]
-    : []),
+    : [t.size]),
 ].join(" · ");
 const image = new URL(`${base}/og-${lang}.png`, Astro.site).href;
 const schema = {
@@ -74,19 +74,18 @@ const ini = "PacketSendRate=30\nPort=49123";
 
     <main id="main">
       <section class="act hero" data-face="0">
+        <h1>{t.h1}</h1>
         <div>
-          <h1>{t.h1}</h1>
           <p>{t.lead}</p>
-          <p class="go"><a class="cta" href={DOWNLOAD}>{t.download}</a><button type="button" class="ghost" id="goal" hidden>{t.goal}</button></p>
+          <a class="cta" href={DOWNLOAD}>{t.download}</a>
           <p class="facts">{facts}<br />{t.unsigned} <a href="#windows">{t.unsignedLink}</a></p>
         </div>
-        <div class="hud" id="hud" aria-hidden="true" hidden><Boost value={33}><b>33</b></Boost></div>
       </section>
 
       <section class="act side" data-face="1"><div><h2>{t.ranks.h}</h2><p>{t.ranks.p}</p></div></section>
       <section class="act side right" data-face="2"><div><h2>{t.session.h}</h2><p>{t.session.p}</p></div></section>
 
-      <div class="ground arena">
+      <div class="ground hex">
         <div class="in">
           <section id="demo" aria-labelledby="demo-h">
             <div class="demo-head"><h2 id="demo-h">{t.demo.h}</h2><p>{t.demo.p}</p></div>
@@ -104,8 +103,6 @@ const ini = "PacketSendRate=30\nPort=49123";
             </div>
           </section>
 
-          <div class="halfway" aria-hidden="true"></div>
-
           <section class="perf" aria-labelledby="perf-h">
             <h2 id="perf-h">{t.perf.h}</h2>
             <p>{t.perf.p}</p>
@@ -119,7 +116,7 @@ const ini = "PacketSendRate=30\nPort=49123";
         </div>
       </div>
 
-      <div class="ground blue">
+      <div class="ground flood">
         <div class="in">
           <section class="setup" aria-labelledby="setup-h">
             <h2 id="setup-h">{t.setup.h}</h2>
@@ -172,22 +169,10 @@ const ini = "PacketSendRate=30\nPort=49123";
 
       // El 3D llega después del texto. Sin WebGL la página se queda igual, solo que sin él.
       const canvas = document.querySelector<HTMLCanvasElement>("#board")!;
-      const goal = document.querySelector<HTMLButtonElement>("#goal")!;
-      const hud = document.querySelector<HTMLElement>("#hud")!;
-      const number = hud.querySelector("b")!;
-      function showBoost(n: number) {
-        if (number.textContent === String(n)) return;
-        number.textContent = String(n);
-        hud.querySelector<HTMLElement>(".boost")!.style.setProperty("--v", String(n));
-      }
       const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
       idle(() => {
         import("../lib/scoreboard")
-          .then((m) => m.mountScoreboard(canvas, JSON.parse(document.body.dataset.board!), document.body.dataset.base!, showBoost))
-          .then((board) => {
-            goal.hidden = hud.hidden = false;
-            goal.addEventListener("click", board.goal);
-          })
+          .then((m) => m.mountScoreboard(canvas, JSON.parse(document.body.dataset.board!), document.body.dataset.base!))
           .catch((err) => { console.warn("Sin videomarcador:", err); canvas.remove(); document.body.classList.add("flat"); });
       });
 
