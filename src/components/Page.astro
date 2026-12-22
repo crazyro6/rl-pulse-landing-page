@@ -164,7 +164,10 @@ const ini = "PacketSendRate=30\nPort=49123";
     </main>
 
     <footer class="foot">
-      <p>{t.legal} <span lang="en">{EPIC}</span></p>
+      <div>
+        <p>{t.legal}</p>
+        <p class="fine">{t.legalOriginal} <span lang="en">{EPIC}</span></p>
+      </div>
       <nav aria-label="RL Match Pulse">
         <a href="https://roypara.com">{t.by}</a>
         <a href={`${REPO}/releases`}>{t.versions}</a>

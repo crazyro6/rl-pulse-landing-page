@@ -121,6 +121,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .end .cta { margin-top: 1.5rem; }
 .foot { pointer-events: auto; background: var(--night); padding: 2rem var(--gutter) 2.5rem; font-size: 1rem; color: var(--night-ink-2); display: flex; flex-wrap: wrap; gap: 1rem 3rem; justify-content: space-between; }
 .foot p { max-width: 62ch; }
+.foot .fine { margin-top: 0.6rem; font-size: 0.875rem; }
 .foot nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
 .foot nav a { min-height: 44px; display: inline-flex; align-items: center; }
 
