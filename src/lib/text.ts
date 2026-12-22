@@ -38,9 +38,9 @@ const es = {
   },
   perf: {
     h: "El juego va primero.",
-    p: "Si un núcleo de tu procesador fuera un depósito de 100 de turbo, la app gastaría esto.",
+    p: "Esta barra es un núcleo entero de tu procesador. Lo pintado es lo que gasta la app.",
     open: "Con la ventana a la vista", tray: "Junto al reloj, grabando la partida",
-    openV: "4,8", trayV: "0,1",
+    openV: "4,8 %", trayV: "0,1 %",
     more: "Cerrada junto al reloj ocupa 4 MB de memoria y sigue apuntando tus partidas. No usa memoria de la gráfica. Y no es Electron: aprovecha lo que Windows ya trae instalado.",
     how: "Medido con la versión 0.3 y una partida simulada de 60 mensajes por segundo.",
   },
@@ -108,9 +108,9 @@ const en: typeof es = {
   },
   perf: {
     h: "The game comes first.",
-    p: "If one core of your processor were a tank of 100 boost, this is what the app would burn.",
+    p: "This bar is one whole core of your processor. The painted part is what the app uses.",
     open: "With the window open", tray: "In the tray, recording the match",
-    openV: "4.8", trayV: "0.1",
+    openV: "4.8%", trayV: "0.1%",
     more: "Closed to the tray it takes 4 MB of memory and keeps logging your matches. It uses no graphics memory. And it isn’t Electron: it runs on what Windows already ships with.",
     how: "Measured on version 0.3 with a simulated match sending 60 messages per second.",
   },

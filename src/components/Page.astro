@@ -1,5 +1,4 @@
 ---
-import Boost from "./Boost.astro";
 import Head from "./Head.astro";
 import { DOWNLOAD, REPO, getRelease } from "../lib/release";
 import { EPIC, text, type Lang } from "../lib/text";
@@ -85,7 +84,7 @@ const ini = "PacketSendRate=30\nPort=49123";
       <section class="act side" data-face="1"><div><h2>{t.ranks.h}</h2><p>{t.ranks.p}</p></div></section>
       <section class="act side right" data-face="2"><div><h2>{t.session.h}</h2><p>{t.session.p}</p></div></section>
 
-      <div class="ground hex">
+      <div class="ground">
         <div class="in">
           <section id="demo" aria-labelledby="demo-h">
             <div class="demo-head"><h2 id="demo-h">{t.demo.h}</h2><p>{t.demo.p}</p></div>
@@ -106,9 +105,9 @@ const ini = "PacketSendRate=30\nPort=49123";
           <section class="perf" aria-labelledby="perf-h">
             <h2 id="perf-h">{t.perf.h}</h2>
             <p>{t.perf.p}</p>
-            <dl class="gauges">
-              <div class="gauge"><dt>{t.perf.open}</dt><dd><Boost value={4.8}><b>{t.perf.openV}</b></Boost></dd></div>
-              <div class="gauge"><dt>{t.perf.tray}</dt><dd><Boost value={0.1}><b>{t.perf.trayV}</b></Boost></dd></div>
+            <dl class="bars">
+              <div><dt>{t.perf.open} <b>{t.perf.openV}</b></dt><dd aria-hidden="true"><i style="width:4.8%"></i></dd></div>
+              <div><dt>{t.perf.tray} <b>{t.perf.trayV}</b></dt><dd aria-hidden="true"><i style="width:0.1%"></i></dd></div>
             </dl>
             <p>{t.perf.more}</p>
             <p class="how">{t.perf.how}</p>

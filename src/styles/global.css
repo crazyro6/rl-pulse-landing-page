@@ -1,9 +1,8 @@
-/* El videomarcador, un suelo de hexágonos y una zona clara. Lo mínimo. */
+/* El videomarcador, una zona oscura con la app y una clara para instalarla. Lo mínimo. */
 :root {
   --night: #070b1d;
   --night-ink: #eef2fa;
   --night-ink-2: #c3ccdc;
-  --boost: #ffb224;
   --flood: oklch(0.95 0.014 255);
   --ink: oklch(0.21 0.035 262);
   --ink-2: oklch(0.38 0.035 262);
@@ -57,13 +56,9 @@ main, .foot { position: relative; z-index: 1; pointer-events: none; }
 .side p { margin-top: 1.25rem; font-size: 1.25rem; }
 .side.right { justify-content: end; }
 
-.ground { pointer-events: auto; padding: clamp(4.5rem, 3rem + 6vw, 8rem) var(--gutter); }
+.ground { pointer-events: auto; background: oklch(0.185 0.04 266); padding: clamp(4.5rem, 3rem + 6vw, 8rem) var(--gutter); }
 .in { max-width: var(--wide); margin-inline: auto; }
 
-/* Hexágonos muy tenues que se apagan al bajar. */
-.hex { position: relative; background: oklch(0.185 0.045 266); }
-.hex::before { content: ""; position: absolute; inset: 0 0 auto; height: 52rem; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='145.492' viewBox='0 0 84 145.492' fill='none' stroke='white' stroke-width='1.5'%3E%3Cpath d='M42 0V24.249M42 24.249L0 48.497V96.995L42 121.244L84 96.995V48.497ZM42 121.244V145.492'/%3E%3C/svg%3E") 50% 0; opacity: 0.09; mask-image: linear-gradient(#000, transparent); pointer-events: none; }
-.hex .in { position: relative; }
 .demo-head { display: grid; gap: 1rem 4rem; }
 .pad { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 2rem 0 1.25rem; }
 .pad button { min-height: 48px; padding: 0 1.2rem; border: 0; border-radius: 8px; background: #fff; color: var(--ink); font-weight: 700; cursor: pointer; transition: transform 0.2s var(--out), filter 0.2s; }
@@ -77,15 +72,11 @@ main, .foot { position: relative; z-index: 1; pointer-events: none; }
 
 .perf > p { margin-top: 1rem; max-width: 60ch; }
 .perf { margin-top: clamp(5rem, 9vw, 8rem); }
-.gauges { display: flex; flex-wrap: wrap; gap: 2rem clamp(2rem, 7vw, 6rem); margin: 2.5rem 0; }
-.gauge { display: flex; align-items: center; gap: 1.25rem; }
-.gauge dt { order: 1; font-size: 1.125rem; font-weight: 600; max-width: 11rem; line-height: 1.3; }
-.gauge dd { margin: 0; }
-.boost { position: relative; display: grid; place-items: center; width: 8.5rem; aspect-ratio: 1; }
-.boost svg { position: absolute; inset: 0; rotate: 135deg; }
-.boost .track { stroke: oklch(1 0 0 / 0.14); }
-.boost .fill { stroke: var(--boost); stroke-dasharray: calc(var(--v) * 3) 400; }
-.boost b { font: 800 3.25rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.bars { margin: 2.5rem 0 2rem; display: grid; gap: 1.75rem; }
+.bars dt { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; }
+.bars b { font-variant-numeric: tabular-nums; }
+.bars dd { margin: 0.5rem 0 0; height: 28px; background: oklch(1 0 0 / 0.1); }
+.bars i { display: block; height: 100%; min-width: 2px; background: #fff; }
 .how { font-size: 1rem; }
 
 .flood { background: var(--flood); color: var(--ink); color-scheme: light; }
@@ -130,7 +121,7 @@ main, .foot { position: relative; z-index: 1; pointer-events: none; }
 @media (max-width: 47.99rem), (max-aspect-ratio: 1) {
   .hero { flex-direction: column; align-items: start; justify-content: end; }
   .hero > div { flex: none; }
-  .hero { min-height: max(100svh, 44svh + 29rem); } /* en pantallas bajas el texto empieza tras el balón */
+  .hero { min-height: max(100svh, 38svh + 29rem); } /* en pantallas bajas el texto empieza bajo el marcador */
   .hero h1 { font-size: 2.75rem; }
   .side, .end { min-height: 120svh; align-items: end; padding-bottom: 22svh; }
   .end { min-height: 100svh; padding-bottom: 3rem; }
@@ -142,7 +133,7 @@ main, .foot { position: relative; z-index: 1; pointer-events: none; }
   .steps li { grid-template-columns: 3rem minmax(0, 1fr); }
   .code { flex-direction: column; align-items: stretch; padding: 0.9rem; }
 }
-@media (max-width: 22rem) { .top a:first-of-type { display: none; } .hero h1 { font-size: 2.4rem; } }
+@media (max-width: 22rem) { .top a:first-of-type { display: none; } .hero h1 { font-size: 2.4rem; } .hero { min-height: max(100svh, 38svh + 31rem); } }
 @media (max-height: 33.99rem) and (min-aspect-ratio: 1) {
   .hero { flex-direction: column; align-items: start; justify-content: end; gap: 0.75rem; }
   .act h2 { font-size: 2.6rem; }
