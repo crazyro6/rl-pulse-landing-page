@@ -1,4 +1,4 @@
-// Compila la app de escritorio para la web (public/demo), con su modo demo y sin Tauri.
+// Compila la app de escritorio para la web (public/pulse/demo), con su modo demo y sin Tauri.
 //   pnpm demo <carpeta de Rocket-League-Live-Dashboard>   (con sus node_modules instalados)
 // No escribe nada en la carpeta de la app.
 import { cpSync, existsSync, mkdirSync } from 'node:fs'
@@ -11,7 +11,7 @@ if (!process.argv[2] || !existsSync(join(app, 'src/demo.js'))) {
   console.error('Uso: pnpm demo <carpeta de Rocket-League-Live-Dashboard>')
   process.exit(1)
 }
-const out = join(dirname(fileURLToPath(import.meta.url)), '../public/demo')
+const out = join(dirname(fileURLToPath(import.meta.url)), '../public/pulse/demo')
 const require = createRequire(join(app, 'package.json'))
 const load = async (name) => import(pathToFileURL(require.resolve(name)))
 const { build } = await load('vite')

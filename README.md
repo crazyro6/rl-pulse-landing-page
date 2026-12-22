@@ -1,11 +1,11 @@
 # Página de RL Match Pulse
 
 La web de descarga de [RL Match Pulse](https://github.com/crazyro6/Rocket-League-Live-Dashboard),
-en `roypara.com/pulse/` (español) y `roypara.com/pulse/en/` (inglés). Astro estático y three.js.
+en `roypara.com/pulse/` (español) y `roypara.com/en/pulse/` (inglés). Astro estático y three.js.
 
 - `pnpm install` y `pnpm dev`: abre <http://localhost:4321/pulse/>.
-- `pnpm build`: comprueba los tipos y compila en `dist/pulse`.
-- `pnpm demo <carpeta de la app>`: vuelve a compilar la app en vivo (`public/demo`) cuando cambie
+- `pnpm build`: comprueba los tipos y compila en `dist`.
+- `pnpm demo <carpeta de la app>`: vuelve a compilar la app en vivo (`public/pulse/demo`) cuando cambie
   la interfaz. Si la app ha cambiado demasiado, avisa y falla.
 - `pnpm run deploy`: compila y publica con wrangler.
 
@@ -14,7 +14,7 @@ Los textos están en `src/lib/text.ts` y el videomarcador en `src/lib/scoreboard
 ## Publicarla
 
 Tiene su propio Worker de Cloudflare. Las rutas de `wrangler.jsonc` mandan sobre el Worker del
-portfolio solo en `/pulse`. En Cloudflare: **Workers → Create → Import a repository**, este repo,
+portfolio solo en `/pulse` y `/en/pulse`. En Cloudflare: **Workers → Create → Import a repository**, este repo,
 build `pnpm build`, deploy `npx wrangler deploy`.
 
 Antes de publicar:

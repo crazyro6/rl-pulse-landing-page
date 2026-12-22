@@ -1,13 +1,11 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 
-// La web vive en roypara.com/pulse, con su propio Worker (wrangler.jsonc). Cloudflare busca
-// los archivos por la ruta completa, así que se compila dentro de dist/pulse.
+// La web vive en roypara.com/pulse y /en/pulse, con su propio Worker (wrangler.jsonc), que solo
+// recibe esas rutas: todos los archivos tienen que colgar de /pulse.
 export default defineConfig({
   site: "https://roypara.com",
-  base: "/pulse",
-  outDir: "./dist/pulse",
   trailingSlash: "ignore",
-  build: { inlineStylesheets: "always" },
+  build: { inlineStylesheets: "always", assets: "pulse/_astro" },
   vite: { build: { chunkSizeWarningLimit: 800 } },
 });

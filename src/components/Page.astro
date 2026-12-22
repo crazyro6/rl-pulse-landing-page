@@ -6,8 +6,9 @@ import { text, type Lang } from "../lib/text";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = text[lang];
-const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-const url = (l: Lang) => new URL(`${base}/${l === "es" ? "" : "en/"}`, Astro.site).href;
+const base = "/pulse";
+const path = (l: Lang) => (l === "es" ? "/pulse/" : "/en/pulse/");
+const url = (l: Lang) => new URL(path(l), Astro.site).href;
 const other: Lang = lang === "es" ? "en" : "es";
 const release = await getRelease();
 const locale = lang === "es" ? "es-ES" : "en-US";
@@ -36,7 +37,7 @@ const schema = {
   author: { "@type": "Person", name: "Roy Para", url: "https://roypara.com" },
   ...(release && { softwareVersion: release.version }),
 };
-const path = String.raw`TAGame\Config\DefaultStatsAPI.ini`;
+const file = String.raw`TAGame\Config\DefaultStatsAPI.ini`;
 const ini = "PacketSendRate=30\nPort=49123";
 ---
 <!doctype html>
@@ -67,7 +68,7 @@ const ini = "PacketSendRate=30\nPort=49123";
     <header class="top">
       <span class="brand" translate="no"><img src={`${base}/logo.svg`} alt="" width="32" height="32" />RL Match Pulse</span>
       <a href={REPO}>{t.code}</a>
-      <a href={`${base}/${other === "es" ? "" : "en/"}`} lang={other} hreflang={other}>{t.other}</a>
+      <a href={path(other)} lang={other} hreflang={other}>{t.other}</a>
     </header>
 
     <main id="main">
@@ -126,7 +127,7 @@ const ini = "PacketSendRate=30\nPort=49123";
                 <div>
                   <h3>{t.setup.s2}</h3>
                   <p>{t.setup.s2p}</p>
-                  <div class="code"><code translate="no">{path}</code></div>
+                  <div class="code"><code translate="no">{file}</code></div>
                   <p>{t.setup.s2q}</p>
                   <div class="code">
                     <code translate="no">{ini}</code>

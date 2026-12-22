@@ -1,4 +1,4 @@
-// Worker solo de archivos estáticos para roypara.com/pulse. Las rutas ganan al Worker del
+// Worker solo de archivos estáticos para roypara.com/pulse y /en/pulse. Las rutas ganan al Worker del
 // portfolio, que sigue atendiendo el resto del dominio.
 {
   "name": "rl-pulse-landing-page",
@@ -10,6 +10,8 @@
   },
   "routes": [
     { "pattern": "roypara.com/pulse", "zone_name": "roypara.com" },
-    { "pattern": "roypara.com/pulse/*", "zone_name": "roypara.com" }
+    { "pattern": "roypara.com/pulse/*", "zone_name": "roypara.com" },
+    { "pattern": "roypara.com/en/pulse", "zone_name": "roypara.com" },
+    { "pattern": "roypara.com/en/pulse/*", "zone_name": "roypara.com" }
   ]
 }
