@@ -14,7 +14,7 @@ Los textos están en `src/lib/text.ts` y el videomarcador en `src/lib/scoreboard
 ## Publicarla
 
 Tiene su propio Worker de Cloudflare. Las rutas de `wrangler.jsonc` mandan sobre el Worker del
-portfolio solo en `/pulse` y `/en/pulse`. En Cloudflare: **Workers → Create → Import a repository**, este repo,
+portfolio solo en `/pulse` y `/en/pulse`. En Cloudflare: **Workers & Pages → Create application → GitHub**, este repo,
 build `pnpm build`, deploy `npx wrangler deploy`.
 
 Antes de publicar:

@@ -55,7 +55,7 @@ const es = {
     h: "Preguntas",
     items: [
       ["¿Me pueden banear?", "La app lee la Stats API, los datos que el propio juego ofrece en tu PC. No modifica el juego, no pulsa botones por ti y no toca la partida. Nadie más que Epic puede garantizarte nada sobre sus normas."],
-      ["¿Por qué a veces falta un rango?", "Los rangos salen de tracker.gg, que a menudo bloquea las consultas. Con una cuenta aprobada en Prime, otro servicio de datos, salen de ahí y fallan mucho menos. Se configura en Ajustes."],
+      ["¿De dónde salen los rangos?", "De tracker.gg, sin configurar nada. Si tienes una cuenta aprobada en Prime, otro servicio de datos, puedes usarla desde Ajustes. Si el rango de alguien no llega a la primera, la app lo vuelve a pedir."],
       ["¿Qué sale de mi PC?", "Los identificadores de los jugadores de la partida, para consultar su rango. Tu historial se guarda solo en tu PC."],
       ["¿Funciona en Steam y en Epic?", "Sí, en PC con las dos. En consola no."],
       ["¿Veo el turbo del rival?", "No. El juego solo envía el de tu equipo mientras juegas."],
@@ -124,7 +124,7 @@ const en: typeof es = {
     h: "Questions",
     items: [
       ["Can I get banned?", "The app reads the Stats API, the data the game itself offers on your PC. It doesn’t modify the game, press buttons for you or touch the match. Only Epic can promise you anything about its rules."],
-      ["Why is a rank sometimes missing?", "Ranks come from tracker.gg, which often blocks lookups. With an approved account on Prime, another data service, they come from there and fail far less. You set it up in Settings."],
+      ["Where do the ranks come from?", "From tracker.gg, with nothing to set up. If you have an approved account on Prime, another data service, you can use it from Settings. If someone’s rank doesn’t arrive first time, the app asks again."],
       ["What leaves my PC?", "The IDs of the players in the match, to look up their rank. Your history is stored only on your PC."],
       ["Does it work on Steam and Epic?", "Yes, on PC with either one. Not on consoles."],
       ["Can I see the other team’s boost?", "No. The game only sends your own team’s while you play."],
