@@ -199,7 +199,7 @@ export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, b
   let centers: number[] = [], poses = WIDE, view = [1, 1], end = 0;
   // Qué cara toca según el scroll (0 a 3, con decimales entre dos secciones).
   function wanted() {
-    const y = scrollY + innerHeight * (strip.matches ? 0.72 : 0.5); // el centro de donde se lee
+    const y = scrollY + innerHeight * (strip.matches ? 0.58 : 0.5); // el centro de donde se lee
     let i = 0;
     while (i < centers.length - 1 && y > centers[i + 1]) i++;
     if (i === centers.length - 1) return i;
@@ -224,8 +224,10 @@ export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, b
     const dt = Math.min((now - (last || now)) / 1000, 0.05), t = (now - start) / 1000;
     last = now;
     const goal = wanted();
-    // En móvil la franja es fija; al final se va con su texto.
-    canvas.style.translate = strip.matches ? `0 ${Math.min(0, end - scrollY)}px` : "";
+    // En móvil la franja es fija, pero en la última sección va pegada a ella: entra y sale con su texto.
+    const docked = strip.matches && end - scrollY < innerHeight;
+    canvas.style.position = docked ? "absolute" : "";
+    canvas.style.top = docked ? `${end}px` : "";
     turn = still ? goal : turn + (goal - turn) * (1 - Math.exp(-dt * 9));
     if (grab === null) { push += spin; spin *= 0.92; push *= Math.exp(-dt * 1.6); } // al soltarlo vuelve a su cara
     const drop = still ? 0 : Math.pow(1 - Math.min(t / 1.6, 1), 4);
@@ -259,7 +261,9 @@ export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, b
     centers = sections.map((s, i) => {
       const r = s.getBoundingClientRect(), top = r.top + scrollY;
       if (i === 3) end = top;
-      return strip.matches && i % 3 === 0 ? top + r.height - innerHeight * 0.28 : top + r.height / 2;
+      if (!strip.matches) return top + r.height / 2;
+      // En móvil cada cara está de frente cuando su texto queda en el centro de donde se lee.
+      return i === 0 ? innerHeight * 0.58 : i === 3 ? top + innerHeight * 0.5 : top + r.height / 2;
     });
     wake();
   }

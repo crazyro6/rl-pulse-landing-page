@@ -38,7 +38,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .act { pointer-events: none; }
 .top { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; gap: 1.5rem; padding: 1.25rem var(--gutter); }
 .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; margin-right: auto; white-space: nowrap; }
-.top a { min-height: 44px; display: inline-flex; align-items: center; }
+.top > a { min-height: 44px; display: inline-flex; align-items: center; }
 
 /* Botones como teclas: tienen canto y se hunden al pulsarlos. */
 .key {
@@ -77,7 +77,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 .demo-head { display: grid; gap: 1rem 4rem; }
 .pad { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 2rem 0 1.25rem; }
-.pad .key { --face: oklch(0.43 0.05 266); --face-2: oklch(0.36 0.05 266); --lip: oklch(0.255 0.05 266); --glow: transparent; color: #fff; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.14), 0 var(--d) 0 var(--lip); }
+.pad .key, .top .key { --face: oklch(0.43 0.05 266); --face-2: oklch(0.36 0.05 266); --lip: oklch(0.255 0.05 266); --glow: transparent; color: #fff; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.14), 0 var(--d) 0 var(--lip); }
 .pad .blue { --face: #64a4ff; --face-2: #3581fb; --lip: #1a4da6; color: #04122b; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.4), 0 var(--d) 0 var(--lip); }
 .pad .orange { --face: #ffb649; --face-2: #ff9812; --lip: #a85d00; color: #2b1700; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.4), 0 var(--d) 0 var(--lip); }
 .screen { position: relative; border-radius: 14px; background: #0b0e14; padding: 10px; box-shadow: 0 2px 0 #2a3242, 0 30px 50px -18px oklch(0.08 0.04 265 / 0.8); }
@@ -136,13 +136,13 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   #board { z-index: 1; height: var(--strip); mask-image: linear-gradient(#000 88%, transparent); }
   .act { z-index: 0; padding: 1.5rem var(--gutter) 2.5rem; }
   .ground, .foot { z-index: 2; }
-  .hero, .end { min-height: 100svh; padding-top: calc(var(--strip) + 0.75rem); }
+  .hero, .end { min-height: 0; padding-top: calc(var(--strip) + 0.75rem); padding-bottom: 3.5rem; }
   .hero { flex-direction: column; align-items: start; justify-content: start; gap: 1.1rem; }
   .hero > div { flex: none; }
   .hero h1 { font-size: clamp(2.6rem, 11.5vw, 4.5rem); }
-  .side, .side.right { min-height: 68svh; align-items: center; justify-content: start; }
+  .side, .side.right { min-height: 0; padding-block: 2.5rem; justify-content: start; }
   .side p { font-size: 1.125rem; margin-top: 0.75rem; }
-  .end { align-items: start; min-height: 0; padding-bottom: 3.5rem; }
+  .end { align-items: start; }
   .act p { max-width: 42ch; }
   .cta { width: min(100%, 24rem); justify-content: space-between; }
   .pad { display: grid; grid-template-columns: 1fr 1fr; }
@@ -150,11 +150,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .pad .key:last-child { grid-column: span 2; }
   .screen { margin-inline: calc(var(--gutter) * -0.6); padding: 5px; }
   .screen iframe { height: 760px; }
-  .top { gap: 1rem; }
+  .top .key { padding-inline: 0.8rem; }
+  .top .key span { display: none; } /* solo el icono */
   .steps li { grid-template-columns: 3rem minmax(0, 1fr); }
   .code { flex-direction: column; align-items: stretch; padding: 0.9rem; }
 }
-@media (max-width: 22rem) { .top a:first-of-type { display: none; } }
+@media (max-width: 22rem) { .top { gap: 0.9rem; } .brand { gap: 0.45rem; font-size: 1rem; } }
 @media (max-height: 33.99rem) and (min-aspect-ratio: 1) {
   .hero { flex-direction: column; align-items: start; justify-content: end; gap: 0.75rem; }
   .act h2 { font-size: 2.6rem; }
