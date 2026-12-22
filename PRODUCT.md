@@ -19,3 +19,4 @@ Minimalista y ligera, como la app. Un videomarcador LED de cuatro caras (three.j
 - Solo cifras medidas y diciendo cómo. Sin promesas sobre baneos o rangos.
 - Sin logos, coches ni imágenes oficiales del juego.
 - Español e inglés completos, WCAG AA, `prefers-reduced-motion` respetado y todo legible sin WebGL.
+- En móvil el marcador ocupa una franja fija arriba y el texto pasa por debajo. El botón manda el enlace al PC, porque el instalador allí no sirve.

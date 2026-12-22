@@ -1,6 +1,7 @@
 ---
+import Download from "./Download.astro";
 import Head from "./Head.astro";
-import { DOWNLOAD, REPO, getRelease } from "../lib/release";
+import { REPO, getRelease } from "../lib/release";
 import { EPIC, text, type Lang } from "../lib/text";
 
 interface Props { lang: Lang }
@@ -62,6 +63,7 @@ const ini = "PacketSendRate=30\nPort=49123";
     <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
   </head>
   <body data-base={base} data-board={JSON.stringify(t.board)}>
+    <script is:inline>if (matchMedia("(hover: none) and (pointer: coarse)").matches) document.documentElement.classList.add("is-phone");</script>
     <a class="skip" href="#main">{t.skip}</a>
     <canvas id="board" aria-hidden="true"></canvas>
 
@@ -76,8 +78,8 @@ const ini = "PacketSendRate=30\nPort=49123";
         <h1>{t.h1}</h1>
         <div>
           <p>{t.lead}</p>
-          <a class="cta" href={DOWNLOAD}>{t.download}</a>
-          <p class="facts">{facts}<br />{t.unsigned} <a href="#windows">{t.unsignedLink}</a></p>
+          <Download lang={lang} />
+          <p class="facts pc">{facts}<br />{t.unsigned} <a href="#windows">{t.unsignedLink}</a></p>
         </div>
       </section>
 
@@ -89,16 +91,16 @@ const ini = "PacketSendRate=30\nPort=49123";
           <section id="demo" aria-labelledby="demo-h">
             <div class="demo-head"><h2 id="demo-h">{t.demo.h}</h2><p>{t.demo.p}</p></div>
             <div class="pad" role="group" aria-label={t.demo.controls}>
-              <button type="button" class="blue" data-do="blue" data-said={t.demo.said.blue}>{t.demo.blue}</button>
-              <button type="button" class="orange" data-do="orange" data-said={t.demo.said.orange}>{t.demo.orange}</button>
-              <button type="button" data-do="save" data-said={t.demo.said.save}>{t.demo.save}</button>
-              <button type="button" data-do="end" data-said={t.demo.said.end}>{t.demo.end}</button>
-              <button type="button" data-do="again" data-said={t.demo.said.again}>{t.demo.again}</button>
+              <button type="button" class="key blue" data-do="blue" data-said={t.demo.said.blue}>{t.demo.blue}</button>
+              <button type="button" class="key orange" data-do="orange" data-said={t.demo.said.orange}>{t.demo.orange}</button>
+              <button type="button" class="key" data-do="save" data-said={t.demo.said.save}>{t.demo.save}</button>
+              <button type="button" class="key" data-do="end" data-said={t.demo.said.end}>{t.demo.end}</button>
+              <button type="button" class="key" data-do="again" data-said={t.demo.said.again}>{t.demo.again}</button>
             </div>
             <p class="sr" id="said" aria-live="polite" data-loading={t.demo.loading}></p>
             <div class="screen">
               <span aria-hidden="true">{t.demo.loading}</span>
-              <iframe id="app" src={`${base}/demo/?demo&lang=${lang}`} title={t.demo.frame} loading="lazy"></iframe>
+              <iframe id="app" data-src={`${base}/demo/?demo&lang=${lang}`} title={t.demo.frame}></iframe>
             </div>
           </section>
 
@@ -129,7 +131,7 @@ const ini = "PacketSendRate=30\nPort=49123";
                   <p>{t.setup.s2q}</p>
                   <div class="code">
                     <code translate="no">{ini}</code>
-                    <button type="button" data-copy={ini} data-ok={t.setup.copied} data-fail={t.setup.failed} aria-live="polite">{t.setup.copyLines}</button>
+                    <button type="button" class="key" data-copy={ini} data-ok={t.setup.copied} data-fail={t.setup.failed} aria-live="polite">{t.setup.copyLines}</button>
                   </div>
                 </div>
               </li>
@@ -149,8 +151,8 @@ const ini = "PacketSendRate=30\nPort=49123";
         <div>
           <h2>{t.end.h}</h2>
           <p>{t.end.p}</p>
-          <a class="cta" href={DOWNLOAD}>{t.download}</a>
-          <p class="facts">{t.unsigned} <a href="#windows">{t.unsignedLink}</a></p>
+          <Download lang={lang} />
+          <p class="facts pc">{t.unsigned} <a href="#windows">{t.unsignedLink}</a></p>
         </div>
       </section>
     </main>
@@ -189,6 +191,30 @@ const ini = "PacketSendRate=30\nPort=49123";
           const pulse = (frame.contentWindow as (Window & { pulse?: Pulse }) | null)?.pulse;
           if (pulse) actions[b.dataset.do!](pulse);
           said.textContent = pulse ? b.dataset.said! : said.dataset.loading!;
+        });
+      }
+
+      // loading="lazy" la pediría ya al abrir la página en un móvil; así espera a que esté cerca.
+      new IntersectionObserver(([e], io) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        frame.src = frame.dataset.src!;
+      }, { rootMargin: "500px" }).observe(frame);
+      // En pantallas táctiles la demo se ve entera, sin un scroll dentro de otro.
+      frame.addEventListener("load", () => {
+        const app = frame.contentDocument?.querySelector<HTMLElement>("#root");
+        if (!app || !matchMedia("(pointer: coarse), (max-width: 47.99rem)").matches) return;
+        frame.contentDocument!.documentElement.classList.add("fit");
+        new ResizeObserver(() => { frame.style.height = `${Math.max(app.offsetHeight, 420)}px`; }).observe(app);
+      });
+
+      for (const b of document.querySelectorAll<HTMLButtonElement>("[data-share]")) {
+        const label = b.querySelector("span")!, send = label.textContent;
+        b.addEventListener("click", async () => {
+          const url = location.origin + location.pathname;
+          if (navigator.share) return void navigator.share({ title: "RL Match Pulse", url }).catch(() => {}); // cancelar no es un error
+          label.textContent = await navigator.clipboard.writeText(url).then(() => b.dataset.copied!, () => b.dataset.fail!);
+          setTimeout(() => { label.textContent = send; }, 2500);
         });
       }
 

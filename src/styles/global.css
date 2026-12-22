@@ -27,21 +27,37 @@ a:hover { text-decoration-thickness: 2px; }
 button { font: inherit; color: inherit; touch-action: manipulation; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip { position: absolute; z-index: 3; left: var(--gutter); top: -5rem; padding: 0.75rem 1rem; background: var(--night-ink); color: var(--night); border-radius: 6px; }
+.skip { position: absolute; z-index: 4; left: var(--gutter); top: -5rem; padding: 0.75rem 1rem; background: var(--night-ink); color: var(--night); border-radius: 6px; }
 .skip:focus { top: 1rem; }
 
 /* El lienzo está fijo detrás; las secciones opacas lo tapan al pasar. */
 #board { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: 0; touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity 0.6s; }
 #board.on { opacity: 1; }
 #board:active { cursor: grabbing; }
-main, .foot { position: relative; z-index: 1; pointer-events: none; }
-.top { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; gap: 1.5rem; padding: 1.25rem var(--gutter); }
+.act, .ground, .foot { position: relative; z-index: 1; }
+.act { pointer-events: none; }
+.top { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; gap: 1.5rem; padding: 1.25rem var(--gutter); }
 .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; margin-right: auto; white-space: nowrap; }
 .top a { min-height: 44px; display: inline-flex; align-items: center; }
 
-.cta { display: inline-flex; align-items: center; min-height: 56px; padding: 0 1.75rem; border-radius: 8px; background: var(--night-ink); color: var(--night); font-size: 1.1875rem; font-weight: 700; text-decoration: none; transition: transform 0.25s var(--out), background 0.2s; }
-.cta:hover { background: #fff; transform: translateY(-2px); }
-.cta:active { transform: none; }
+/* Botones como teclas: tienen canto y se hunden al pulsarlos. */
+.key {
+  --face: #fff; --face-2: #dbe5f7; --lip: #8497c2; --glow: oklch(0.6 0.17 258 / 0.55); --d: 5px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.75rem; min-height: 48px; margin-bottom: 5px; padding: 0 1.2rem;
+  border: 0; border-radius: 11px; background: linear-gradient(var(--face), var(--face-2)); color: var(--night); font-weight: 700; text-decoration: none; cursor: pointer;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.6), 0 var(--d) 0 var(--lip), 0 calc(var(--d) + 10px) 26px -8px var(--glow);
+  transition: transform 0.18s var(--out), box-shadow 0.18s var(--out), filter 0.18s; -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) { .key:hover { --d: 7px; transform: translateY(-2px); filter: brightness(1.05); } }
+.key:focus-visible { outline-color: #fff; border-radius: 11px; }
+.key:active { --d: 1px; transform: translateY(4px); }
+.cta { --d: 6px; min-height: 62px; padding: 0 0.7rem 0 1.6rem; border-radius: 14px; font-size: 1.25rem; }
+.cta svg { box-sizing: content-box; padding: 9px; border-radius: 9px; background: linear-gradient(#5a9dff, #2f75ee); color: #fff; }
+.cta .arrow { transition: transform 0.3s var(--out); }
+.cta.pc:hover .arrow { transform: translateY(2.5px); }
+.phone { display: none; }
+.is-phone .phone { display: block; }
+.is-phone .pc { display: none; }
 .facts { margin-top: 0.9rem; font-size: 1rem; color: var(--night-ink-2); }
 
 .act { min-height: 100svh; display: flex; padding: 6rem var(--gutter) clamp(2rem, 6vh, 4rem); }
@@ -60,12 +76,10 @@ main, .foot { position: relative; z-index: 1; pointer-events: none; }
 .in { max-width: var(--wide); margin-inline: auto; }
 
 .demo-head { display: grid; gap: 1rem 4rem; }
-.pad { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 2rem 0 1.25rem; }
-.pad button { min-height: 48px; padding: 0 1.2rem; border: 0; border-radius: 8px; background: #fff; color: var(--ink); font-weight: 700; cursor: pointer; transition: transform 0.2s var(--out), filter 0.2s; }
-.pad button:hover { filter: brightness(1.08); transform: translateY(-2px); }
-.pad button:active { transform: translateY(1px); }
-.pad .blue { background: var(--blue); color: #04122b; }
-.pad .orange { background: var(--orange); color: #2b1700; }
+.pad { display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 2rem 0 1.25rem; }
+.pad .key { --face: oklch(0.43 0.05 266); --face-2: oklch(0.36 0.05 266); --lip: oklch(0.255 0.05 266); --glow: transparent; color: #fff; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.14), 0 var(--d) 0 var(--lip); }
+.pad .blue { --face: #64a4ff; --face-2: #3581fb; --lip: #1a4da6; color: #04122b; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.4), 0 var(--d) 0 var(--lip); }
+.pad .orange { --face: #ffb649; --face-2: #ff9812; --lip: #a85d00; color: #2b1700; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.4), 0 var(--d) 0 var(--lip); }
 .screen { position: relative; border-radius: 14px; background: #0b0e14; padding: 10px; box-shadow: 0 2px 0 #2a3242, 0 30px 50px -18px oklch(0.08 0.04 265 / 0.8); }
 .screen span { position: absolute; inset: 0; display: grid; place-items: center; color: var(--night-ink-2); }
 .screen iframe { position: relative; display: block; width: 100%; height: 860px; border: 0; border-radius: 6px; }
@@ -87,8 +101,7 @@ main, .foot { position: relative; z-index: 1; pointer-events: none; }
 .steps p { margin-top: 0.35rem; }
 .code { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0.75rem 0 1rem; padding: 0.6rem 0.6rem 0.6rem 1.1rem; max-width: 44rem; border-radius: 8px; background: var(--ink); color: var(--night-ink); }
 .code code { font: 500 1rem/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere; min-width: 0; white-space: pre-line; }
-.code button { flex: none; min-height: 44px; padding: 0 1rem; border: 0; border-radius: 6px; background: oklch(0.36 0.04 262); font-weight: 600; font-size: 1rem; cursor: pointer; }
-.code button:hover { background: oklch(0.44 0.05 262); }
+.code .key { flex: none; --d: 4px; --face: oklch(0.42 0.05 262); --face-2: oklch(0.36 0.05 262); --lip: oklch(0.13 0.03 262); --glow: transparent; min-height: 44px; margin-bottom: 4px; padding: 0 1rem; border-radius: 8px; color: #fff; font-size: 1rem; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.14), 0 var(--d) 0 var(--lip); }
 .warn { margin-top: 3.5rem; padding: 1.75rem clamp(1.25rem, 3vw, 2.25rem); border: 2px solid var(--ink); border-radius: 12px; scroll-margin-top: 2rem; }
 .warn p { margin-top: 0.4rem; }
 .faq { margin-top: clamp(5rem, 9vw, 8rem); }
@@ -110,7 +123,6 @@ main, .foot { position: relative; z-index: 1; pointer-events: none; }
 .foot nav a { min-height: 44px; display: inline-flex; align-items: center; }
 
 @media (min-width: 60rem) {
-    .screen { z-index: 1; }
   .demo-head { grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); align-items: end; }
   .setup { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 0 5rem; }
   .setup .steps { margin-top: 0.5rem; }
@@ -118,35 +130,45 @@ main, .foot { position: relative; z-index: 1; pointer-events: none; }
   .faq { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 0 5rem; }
   .faq details:first-of-type { margin-top: 0; }
 }
+/* Móvil: el marcador ocupa una franja fija arriba y el texto pasa por debajo, nunca por encima. */
 @media (max-width: 47.99rem), (max-aspect-ratio: 1) {
-  .hero { flex-direction: column; align-items: start; justify-content: end; }
+  :root { --strip: clamp(15rem, 44svh, 30rem); }
+  #board { z-index: 1; height: var(--strip); mask-image: linear-gradient(#000 88%, transparent); }
+  .act { z-index: 0; padding: 1.5rem var(--gutter) 2.5rem; }
+  .ground, .foot { z-index: 2; }
+  .hero, .end { min-height: 100svh; padding-top: calc(var(--strip) + 0.75rem); }
+  .hero { flex-direction: column; align-items: start; justify-content: start; gap: 1.1rem; }
   .hero > div { flex: none; }
-  .hero { min-height: max(100svh, 38svh + 29rem); } /* en pantallas bajas el texto empieza bajo el marcador */
-  .hero h1 { font-size: 2.75rem; }
-  .side, .end { min-height: 120svh; align-items: end; padding-bottom: 22svh; }
-  .end { min-height: 100svh; padding-bottom: 3rem; }
-  .side.right { justify-content: start; }
+  .hero h1 { font-size: clamp(2.6rem, 11.5vw, 4.5rem); }
+  .side, .side.right { min-height: 68svh; align-items: center; justify-content: start; }
   .side p { font-size: 1.125rem; margin-top: 0.75rem; }
-  .screen { margin-inline: calc(var(--gutter) * -0.6); padding: 6px; }
-  .screen iframe { height: 78svh; }
+  .end { align-items: start; min-height: 0; padding-bottom: 3.5rem; }
+  .act p { max-width: 42ch; }
+  .cta { width: min(100%, 24rem); justify-content: space-between; }
+  .pad { display: grid; grid-template-columns: 1fr 1fr; }
+  .pad .key { padding: 0 0.5rem; }
+  .pad .key:last-child { grid-column: span 2; }
+  .screen { margin-inline: calc(var(--gutter) * -0.6); padding: 5px; }
+  .screen iframe { height: 760px; }
   .top { gap: 1rem; }
   .steps li { grid-template-columns: 3rem minmax(0, 1fr); }
   .code { flex-direction: column; align-items: stretch; padding: 0.9rem; }
 }
-@media (max-width: 22rem) { .top a:first-of-type { display: none; } .hero h1 { font-size: 2.4rem; } .hero { min-height: max(100svh, 38svh + 31rem); } }
+@media (max-width: 22rem) { .top a:first-of-type { display: none; } }
 @media (max-height: 33.99rem) and (min-aspect-ratio: 1) {
   .hero { flex-direction: column; align-items: start; justify-content: end; gap: 0.75rem; }
   .act h2 { font-size: 2.6rem; }
   .hero h1 { font-size: 2.1rem; }
   .hero > div { flex: none; }
   .hero > div, .side > div, .end > div { width: 46%; }
-  .hero .cta { margin-top: 0.75rem; min-height: 48px; }
+  .hero .cta { margin-top: 0.75rem; min-height: 50px; font-size: 1.0625rem; }
   .hero p { font-size: 1rem; line-height: 1.4; }
   .act { padding-block: 4rem 1.25rem; }
   .side.right { justify-content: start; }
 }
 /* Sin WebGL queda una foto del marcador. */
 .flat .hero { background: url("/pulse/board.webp") 50% 0 / max(100%, 60rem) auto no-repeat; }
+@media (max-width: 47.99rem), (max-aspect-ratio: 1) { .flat .hero { background-size: auto calc(var(--strip) * 1.5); } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }

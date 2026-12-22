@@ -33,6 +33,25 @@ const PANEL = `
   window.pulse = { ...demo, newMatch(n = size) { size = n; demo.newMatch(n) } }
   export default () => null
 `
+// En un móvil la app cabe entera si cada jugador ocupa una línea. `fit` lo pone la landing.
+const SMALL = `
+.fit, .fit body { overflow: hidden; }
+.fit #root, .fit body { min-height: 0; }
+@media (max-width: 480px) {
+  .conn, .sb-name, .feed, .pcard-career, .pcard-plat, .pcard-stats, .boost, .me-btn:not(.on) { display: none !important; }
+  .app { padding: 10px 12px 14px; }
+  .topbar { gap: 10px; padding-bottom: 12px; }
+  .brand, .brand b { font-size: 0; }
+  .scoreboard { padding: 12px 20px; }
+  .live, .teams { gap: 10px; }
+  .team { gap: 6px; }
+  .pcard { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; padding: 7px 12px 7px 10px; }
+  .pcard-rank { width: 36px; height: 36px; }
+  .me-btn { min-height: 0; padding: 0 8px; }
+  .pcard-rankline { flex-wrap: nowrap; white-space: nowrap; }
+  .pcard-tier { font-size: 14px; }
+}
+`
 // Cada cambio exige encontrar el texto: si la app cambia, falla aquí y no en la web.
 const patch = (code, from, to) => {
   if (!code.includes(from)) throw new Error(`build-demo: la app ha cambiado, no encuentro ${from}`)
@@ -67,7 +86,8 @@ await build({
         }
         if (file.endsWith('/src/i18n.js')) return patch(code, 'localStorage.getItem(KEY)', "new URLSearchParams(location.search).get('lang')")
         // Fuera los ajustes, que son de la app de escritorio, y el enlace al perfil de cada jugador.
-        if (file.endsWith('/src/index.css')) return `${code}\nnav.tabs .tab:nth-child(3), .pcard-link { display: none !important; }\n@media (max-width: 480px) { .conn, .sb-name { display: none !important; } }\n`
+        if (file.endsWith('/src/index.css')) return `${code}\nnav.tabs .tab:nth-child(3), .pcard-link { display: none !important; }\n`
+        if (file.endsWith('/src/App.css')) return code + SMALL
       },
       transformIndexHtml: (html) => html.replace('</head>', '<meta name="robots" content="noindex" /></head>').replace('/favicon.svg', '/pulse/demo/logo.svg'),
     },

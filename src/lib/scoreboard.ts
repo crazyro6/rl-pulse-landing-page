@@ -18,20 +18,24 @@ const PLAYERS: [string, number, number, string][] = [
 ];
 const MMR = [880, 889, 881, 892, 901, 893, 904, 915, 907, 919, 931];
 
-// Dónde queda el cubo en cada cara: desplazamiento en pantalla y cámara (escritorio | móvil | móvil tumbado).
+// Dónde queda el cubo en cada cara: desplazamiento en pantalla y cámara (escritorio | móvil tumbado).
 type Pose = { x: number; y: number; cy: number; z: number };
 const WIDE: Pose[] = [
   { x: 0, y: -0.07, cy: -5, z: 34 }, { x: 0.21, y: 0, cy: -2.5, z: 31 },
   { x: -0.21, y: 0, cy: -2.5, z: 31 }, { x: 0.2, y: 0, cy: -5, z: 34 },
 ];
-const TALL: Pose[] = [-5, -3, -3, -5].map((cy) => ({ x: 0, y: -0.2, cy, z: 70 }));
+// En móvil el marcador tiene su propia franja arriba, así que va centrado y se aleja lo justo para caber.
+const stacked = (aspect: number): Pose[] => [-5, -3, -3, -5].map((cy, i) => ({ x: 0, y: i % 3 ? 0.03 : 0.11, cy, z: 6 + Math.max(15, 17 / aspect) / 0.611 }));
 const LOW: Pose[] = [-5, -3, -3, -5].map((cy) => ({ x: 0.24, y: 0, cy, z: 38 }));
 const WRITE = 1.7; // segundos que tarda una cara en encenderse y escribirse
 
 export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, base: string) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Se monta a trozos: de un tirón bloquearía un móvil un buen rato.
+  const breathe = () => new Promise((r) => setTimeout(r));
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" });
   const scene = new Scene();
+  await breathe();
   const night = new Color("#070b1d");
   scene.background = night;
   const camera = new PerspectiveCamera(34, 1, 0.1, 200);
@@ -81,7 +85,6 @@ export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, b
       map.needsUpdate = true;
       material.uniforms.on.value = Math.min(k / 0.45, 1);
     };
-    write(0);
     return { material, write, since: null as number | null, done: false };
   }
   // Tramo de la escritura: 0 antes de `from`, 1 después de `to`.
@@ -129,6 +132,7 @@ export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, b
     }),
   ];
 
+  await breathe();
   const metal = new MeshStandardMaterial({ color: "#2a3242", metalness: 0.55, roughness: 0.5 });
   const cube = new Group();
   scene.add(cube);
@@ -185,13 +189,17 @@ export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, b
   key.position.set(4, 14, 12);
   scene.add(key);
 
+  for (const f of faces) { await breathe(); f.write(0); renderer.initTexture(f.material.uniforms.map.value); }
+  await breathe();
   await renderer.compileAsync(scene, camera); // sin tirón al aparecer
+  await breathe();
 
+  const strip = matchMedia("(max-width: 47.99rem), (max-aspect-ratio: 1)"); // la misma que en global.css
   const sections = [...document.querySelectorAll<HTMLElement>("[data-face]")];
-  let centers: number[] = [], poses = WIDE, view = [1, 1];
+  let centers: number[] = [], poses = WIDE, view = [1, 1], end = 0;
   // Qué cara toca según el scroll (0 a 3, con decimales entre dos secciones).
   function wanted() {
-    const y = scrollY + innerHeight / 2;
+    const y = scrollY + innerHeight * (strip.matches ? 0.72 : 0.5); // el centro de donde se lee
     let i = 0;
     while (i < centers.length - 1 && y > centers[i + 1]) i++;
     if (i === centers.length - 1) return i;
@@ -216,6 +224,8 @@ export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, b
     const dt = Math.min((now - (last || now)) / 1000, 0.05), t = (now - start) / 1000;
     last = now;
     const goal = wanted();
+    // En móvil la franja es fija; al final se va con su texto.
+    canvas.style.translate = strip.matches ? `0 ${Math.min(0, end - scrollY)}px` : "";
     turn = still ? goal : turn + (goal - turn) * (1 - Math.exp(-dt * 9));
     if (grab === null) { push += spin; spin *= 0.92; push *= Math.exp(-dt * 1.6); } // al soltarlo vuelve a su cara
     const drop = still ? 0 : Math.pow(1 - Math.min(t / 1.6, 1), 4);
@@ -241,12 +251,16 @@ export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, b
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     view = [w, h];
-    poses = w / h < 1 ? TALL : h < 544 ? LOW : WIDE;
+    poses = strip.matches ? stacked(w / h) : h < 544 ? LOW : WIDE;
     const ratio = Math.min(devicePixelRatio, 1.75);
     renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    centers = sections.map((s) => { const r = s.getBoundingClientRect(); return r.top + scrollY + r.height / 2; });
+    centers = sections.map((s, i) => {
+      const r = s.getBoundingClientRect(), top = r.top + scrollY;
+      if (i === 3) end = top;
+      return strip.matches && i % 3 === 0 ? top + r.height - innerHeight * 0.28 : top + r.height / 2;
+    });
     wake();
   }
   new ResizeObserver(resize).observe(canvas);
