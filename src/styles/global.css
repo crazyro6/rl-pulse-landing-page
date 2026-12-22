@@ -36,8 +36,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 #board:active { cursor: grabbing; }
 .act, .ground, .foot { position: relative; z-index: 1; }
 .act { pointer-events: none; }
-.top { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; gap: 1.5rem; padding: 1.25rem var(--gutter); }
+.top { position: absolute; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; gap: 0.8rem; padding: 1.25rem var(--gutter); }
 .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; margin-right: auto; white-space: nowrap; }
+.top .key { gap: 0.55rem; }
+.top .key b { display: none; }
 .top > a { min-height: 44px; display: inline-flex; align-items: center; }
 
 /* Botones como teclas: tienen canto y se hunden al pulsarlos. */
@@ -151,11 +153,13 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   .screen { margin-inline: calc(var(--gutter) * -0.6); padding: 5px; }
   .screen iframe { height: 760px; }
   .top .key { padding-inline: 0.8rem; }
-  .top .key span { display: none; } /* solo el icono */
+  .top .key span { display: none; } /* solo el icono, y el idioma en dos letras */
+  .top .key b { display: inline; }
+  .top { gap: 0.6rem; }
   .steps li { grid-template-columns: 3rem minmax(0, 1fr); }
   .code { flex-direction: column; align-items: stretch; padding: 0.9rem; }
 }
-@media (max-width: 22rem) { .top { gap: 0.9rem; } .brand { gap: 0.45rem; font-size: 1rem; } }
+@media (max-width: 22rem) { .top { gap: 0.45rem; } .top .key { padding-inline: 0.6rem; } .brand { gap: 0.45rem; font-size: 1rem; } }
 @media (max-height: 33.99rem) and (min-aspect-ratio: 1) {
   .hero { flex-direction: column; align-items: start; justify-content: end; gap: 0.75rem; }
   .act h2 { font-size: 2.6rem; }
