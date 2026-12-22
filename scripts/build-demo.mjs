@@ -29,7 +29,8 @@ const TAURI = `
 // Los botones viven en la landing, que llama a window.pulse.
 const PANEL = `
   import { demo } from '../demo'
-  window.pulse = demo
+  let size = 6
+  window.pulse = { ...demo, newMatch(n = size) { size = n; demo.newMatch(n) } }
   export default () => null
 `
 // Cada cambio exige encontrar el texto: si la app cambia, falla aquí y no en la web.
@@ -52,8 +53,18 @@ await build({
       transform(code, id) {
         const file = id.replaceAll('\\', '/')
         if (file.endsWith('/components/DemoPanel.jsx')) return PANEL
-        if (file.endsWith('/src/App.jsx')) return patch(code, '"/logo.svg"', '"/pulse/demo/logo.svg"')
-        if (file.endsWith('/src/demo.js')) return patch(patch(code, 'newMatch(4)', 'newMatch(6)'), 'Math.random() < 0.15 ? 0 : ', '') // la web promete que el MMR cambia
+        if (file.endsWith('/src/App.jsx')) {
+          // En la app las pestañas eligen qué rangos ver; aquí empiezan una partida de ese modo.
+          const tabs = patch(code, 'setPlaylistPick(p.id === detectedPlaylistId ? null : p.id)', 'window.pulse.newMatch({ 10: 2, 11: 4, 13: 6 }[p.id])')
+          return patch(tabs, '"/logo.svg"', '"/pulse/demo/logo.svg"')
+        }
+        if (file.endsWith('/src/demo.js')) return patch(patch(patch(code, 'newMatch(4)', 'newMatch(6)'), 'if (st) leave()', ''), // cambiar de modo no es abandonar
+           'Math.random() < 0.15 ? 0 : ', '') // la web promete que el MMR cambia
+        // Al volver a un modo ya jugado, el panel de sesión se quedaba con el anterior.
+        if (file.endsWith('/src/session.js')) {
+          const at = '  if (track ? track.current === mmr'
+          return patch(code, at, '  if (active && track && session.mmrActivePlaylist !== playlistId) commit({ ...session, mmrActivePlaylist: playlistId })\n' + at)
+        }
         if (file.endsWith('/src/i18n.js')) return patch(code, 'localStorage.getItem(KEY)', "new URLSearchParams(location.search).get('lang')")
         // Fuera los ajustes, que son de la app de escritorio, y el enlace al perfil de cada jugador.
         if (file.endsWith('/src/index.css')) return `${code}\nnav.tabs .tab:nth-child(3), .pcard-link { display: none !important; }\n@media (max-width: 480px) { .conn, .sb-name { display: none !important; } }\n`

@@ -1,4 +1,5 @@
 ---
+import Boost from "./Boost.astro";
 import Head from "./Head.astro";
 import { DOWNLOAD, REPO, getRelease } from "../lib/release";
 import { EPIC, text, type Lang } from "../lib/text";
@@ -73,18 +74,19 @@ const ini = "PacketSendRate=30\nPort=49123";
 
     <main id="main">
       <section class="act hero" data-face="0">
-        <h1>{t.h1}</h1>
         <div>
+          <h1>{t.h1}</h1>
           <p>{t.lead}</p>
-          <a class="cta" href={DOWNLOAD}>{t.download}</a>
+          <p class="go"><a class="cta" href={DOWNLOAD}>{t.download}</a><button type="button" class="ghost" id="goal" hidden>{t.goal}</button></p>
           <p class="facts">{facts}<br />{t.unsigned} <a href="#windows">{t.unsignedLink}</a></p>
         </div>
+        <div class="hud" id="hud" aria-hidden="true" hidden><Boost value={33}><b>33</b></Boost></div>
       </section>
 
       <section class="act side" data-face="1"><div><h2>{t.ranks.h}</h2><p>{t.ranks.p}</p></div></section>
       <section class="act side right" data-face="2"><div><h2>{t.session.h}</h2><p>{t.session.p}</p></div></section>
 
-      <div class="ground turf">
+      <div class="ground arena">
         <div class="in">
           <section id="demo" aria-labelledby="demo-h">
             <div class="demo-head"><h2 id="demo-h">{t.demo.h}</h2><p>{t.demo.p}</p></div>
@@ -107,9 +109,9 @@ const ini = "PacketSendRate=30\nPort=49123";
           <section class="perf" aria-labelledby="perf-h">
             <h2 id="perf-h">{t.perf.h}</h2>
             <p>{t.perf.p}</p>
-            <dl class="bars">
-              <div><dt>{t.perf.open} <b>{t.perf.openV}</b></dt><dd aria-hidden="true"><i style="width:4.8%"></i></dd></div>
-              <div><dt>{t.perf.tray} <b>{t.perf.trayV}</b></dt><dd aria-hidden="true"><i style="width:0.1%"></i></dd></div>
+            <dl class="gauges">
+              <div class="gauge"><dt>{t.perf.open}</dt><dd><Boost value={4.8}><b>{t.perf.openV}</b></Boost></dd></div>
+              <div class="gauge"><dt>{t.perf.tray}</dt><dd><Boost value={0.1}><b>{t.perf.trayV}</b></Boost></dd></div>
             </dl>
             <p>{t.perf.more}</p>
             <p class="how">{t.perf.how}</p>
@@ -117,7 +119,7 @@ const ini = "PacketSendRate=30\nPort=49123";
         </div>
       </div>
 
-      <div class="ground flood">
+      <div class="ground blue">
         <div class="in">
           <section class="setup" aria-labelledby="setup-h">
             <h2 id="setup-h">{t.setup.h}</h2>
@@ -166,14 +168,26 @@ const ini = "PacketSendRate=30\nPort=49123";
     </footer>
 
     <script>
-      type Pulse = { goal(team: 0 | 1): void; stat(name: string): void; end(): void; newMatch(size: number): void };
+      type Pulse = { goal(team: 0 | 1): void; stat(name: string): void; end(): void; newMatch(size?: number): void };
 
       // El 3D llega después del texto. Sin WebGL la página se queda igual, solo que sin él.
       const canvas = document.querySelector<HTMLCanvasElement>("#board")!;
+      const goal = document.querySelector<HTMLButtonElement>("#goal")!;
+      const hud = document.querySelector<HTMLElement>("#hud")!;
+      const number = hud.querySelector("b")!;
+      function showBoost(n: number) {
+        if (number.textContent === String(n)) return;
+        number.textContent = String(n);
+        hud.querySelector<HTMLElement>(".boost")!.style.setProperty("--v", String(n));
+      }
       const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
       idle(() => {
         import("../lib/scoreboard")
-          .then((m) => m.mountScoreboard(canvas, JSON.parse(document.body.dataset.board!), document.body.dataset.base!))
+          .then((m) => m.mountScoreboard(canvas, JSON.parse(document.body.dataset.board!), document.body.dataset.base!, showBoost))
+          .then((board) => {
+            goal.hidden = hud.hidden = false;
+            goal.addEventListener("click", board.goal);
+          })
           .catch((err) => { console.warn("Sin videomarcador:", err); canvas.remove(); document.body.classList.add("flat"); });
       });
 
@@ -184,7 +198,7 @@ const ini = "PacketSendRate=30\nPort=49123";
         orange: (p) => p.goal(1),
         save: (p) => p.stat("EpicSave"),
         end: (p) => p.end(),
-        again: (p) => p.newMatch(6),
+        again: (p) => p.newMatch(),
       };
       for (const b of document.querySelectorAll<HTMLButtonElement>("[data-do]")) {
         b.addEventListener("click", () => {

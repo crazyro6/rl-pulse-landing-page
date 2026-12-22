@@ -1,17 +1,18 @@
-// El videomarcador: un cubo LED colgado del techo del estadio. Cada sección con [data-face]
+// El videomarcador: un cubo LED colgado sobre la arena (arena.ts). Cada sección con [data-face]
 // le pide una cara y al hacer scroll gira hasta ella. Solo dibuja cuando algo se mueve.
 import {
   AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight,
   Group, HalfFloatType, Mesh, MeshBasicMaterial, MeshStandardMaterial, NearestFilter, NeutralToneMapping,
-  PerspectiveCamera, PlaneGeometry, PointLight, Points, PointsMaterial, Scene, ShaderMaterial, SRGBColorSpace, TorusGeometry,
+  PerspectiveCamera, PlaneGeometry, Points, PointsMaterial, Scene, ShaderMaterial, SRGBColorSpace, TorusGeometry,
   Vector2, Vector3, WebGLRenderer, WebGLRenderTarget, type Texture,
 } from "three";
+import { createArena } from "./arena";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 
-type Words = { blue: string; orange: string };
+type Words = { blue: string; orange: string; goal: string };
 type Draw = (x: CanvasRenderingContext2D) => void;
 
 const W = 208, H = 117; // puntos LED de cada cara
@@ -23,23 +24,20 @@ const PLAYERS: [string, number, number, string][] = [
 const MMR = [880, 889, 881, 892, 901, 893, 904, 915, 907, 919, 931];
 
 // Dónde queda el cubo en cada cara: desplazamiento en pantalla y cámara (escritorio | móvil | móvil tumbado).
-type Pose = { x: number; y: number; cy: number; z: number };
-const WIDE: Pose[] = [
-  { x: 0.02, y: -0.09, cy: -6, z: 36 }, { x: 0.21, y: 0.02, cy: -2.5, z: 31 },
-  { x: -0.21, y: 0.02, cy: -2.5, z: 31 }, { x: 0.2, y: -0.02, cy: -6, z: 35 },
-];
-const TALL: Pose[] = [
-  { x: 0, y: -0.23, cy: -8, z: 74 }, { x: 0, y: -0.2, cy: -3, z: 68 },
-  { x: 0, y: -0.2, cy: -3, z: 68 }, { x: 0, y: -0.22, cy: -8, z: 78 },
-];
-const LOW: Pose[] = [-6, -2.5, -2.5, -6].map((cy) => ({ x: 0.24, y: 0, cy, z: 38 }));
+// La portada mira desde detrás del coche, como en el juego.
+type Pose = { x: number; y: number; cx: number; cy: number; z: number; look: number; fov: number; far: number };
+const board = (x: number, y: number, cy: number, z: number): Pose => ({ x, y, cx: 0, cy, z, look: 0.2, fov: 34, far: 0 });
+const chase = (x: number, y: number, z: number, fov: number): Pose => ({ x, y, cx: -6, cy: -8.6, z, look: -5.6, fov, far: -13 });
+const WIDE = [chase(0.17, 0, 28, 46), board(0.21, 0.02, -2.5, 31), board(-0.21, 0.02, -2.5, 31), board(0.2, -0.02, -6, 35)];
+const TALL = [chase(0, -0.27, 30, 76), board(0, -0.2, -3, 68), board(0, -0.2, -3, 68), board(0, -0.22, -8, 78)];
+const LOW = [chase(0.22, 0, 28, 50), board(0.24, 0, -2.5, 38), board(0.24, 0, -2.5, 38), board(0.24, 0, -6, 38)];
 
-export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, base: string) {
+export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, base: string, onBoost: (n: number) => void) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const renderer = new WebGLRenderer({ canvas, powerPreference: "low-power" });
   renderer.toneMapping = NeutralToneMapping;
   const scene = new Scene();
-  scene.background = new Color("#05070c");
+  scene.background = new Color("#070b1d");
   const camera = new PerspectiveCamera(34, 1, 0.1, 200);
 
   const FONT = "Sofia Sans Extra Condensed Variable";
@@ -56,22 +54,28 @@ export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, b
     const c = document.createElement("canvas");
     c.width = W; c.height = H;
     const x = c.getContext("2d")!;
-    x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
-    draw(x);
     const t = new CanvasTexture(c);
+    const paint = () => {
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.fillStyle = "#000"; x.fillRect(0, 0, W, H);
+      draw(x);
+      t.needsUpdate = true;
+    };
+    paint();
     t.colorSpace = SRGBColorSpace;
     t.minFilter = t.magFilter = NearestFilter;
     t.generateMipmaps = false;
-    return t;
+    return { t, paint };
   }
 
+  let blueGoals = 2, celebrating = false;
   const faces = [
     face((x) => {
       x.fillStyle = "#0b2a63"; x.fillRect(0, 0, 78, H);
       x.fillStyle = "#5e3604"; x.fillRect(130, 0, 78, H);
       x.textAlign = "center"; x.fillStyle = "#fff";
-      font(x, 108); x.fillText("2", 39, 84); x.fillText("1", 169, 84);
-      font(x, 36); x.fillText("4:29", 104, 56);
+      font(x, 108); x.fillText(String(blueGoals), 39, 84); x.fillText("1", 169, 84);
+      font(x, celebrating ? 30 : 36); x.fillText(celebrating ? words.goal : "4:29", 104, 56);
       font(x, 20); x.fillStyle = DIM; x.fillText("3v3", 104, 80);
       x.fillStyle = BLUE; x.fillText(words.blue, 39, 107);
       x.fillStyle = ORANGE; x.fillText(words.orange, 169, 107);
@@ -114,12 +118,15 @@ export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, b
       }`,
   });
 
+  // Pausas entre bloques para no congelar la página mientras se monta.
+  const breathe = () => new Promise((r) => setTimeout(r));
+  await breathe();
   const metal = new MeshStandardMaterial({ color: "#2a3242", metalness: 0.55, roughness: 0.5 });
   const cube = new Group();
   scene.add(cube);
   const S = 12, T = (S * H) / W;
   const box = (w: number, h: number, d: number, m = metal) => new Mesh(new BoxGeometry(w, h, d), m);
-  faces.forEach((map, i) => {
+  faces.forEach(({ t: map }, i) => {
     const side = new Group();
     side.rotation.y = (i * Math.PI) / 2;
     const panel = new Mesh(new PlaneGeometry(S, T), led(map));
@@ -160,27 +167,28 @@ export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, b
     beam(v(Math.cos(a) * 6.2, -T / 2 - 1.1, Math.sin(a) * 6.2), v(Math.cos(a) * 5.6, -T / 2 - 0.2, Math.sin(a) * 5.6), 0.04);
   }
 
-  // La grada: gente con el móvil encendido, media azul y media naranja.
+  // La grada, por encima de las paredes: media azul y media naranja.
   const n = 3000, pos = new Float32Array(n * 3), col = new Float32Array(n * 3), c = new Color();
   for (let i = 0; i < n; i++) {
     const row = Math.floor(Math.random() * 28), a = Math.PI * (0.95 + Math.random() * 1.1), // solo la grada del fondo
-      r = 31 + row * 1.25;
-    pos.set([Math.cos(a) * r * 1.25, -13 + row * 0.95 + (row > 12 ? 3 : 0), Math.sin(a) * r], i * 3);
+      r = 52 + row * 1.25;
+    pos.set([Math.cos(a) * r * 1.25, 4 + row * 0.95 + (row > 12 ? 3 : 0), Math.sin(a) * r], i * 3);
     c.set(Math.random() < 0.1 ? "#ffffff" : Math.cos(a) < 0 ? "#4d7fd0" : "#c98a3c").multiplyScalar(0.12 + Math.random() ** 6 * 1.3);
     col.set([c.r, c.g, c.b], i * 3);
   }
   const crowd = new BufferGeometry();
   crowd.setAttribute("position", new BufferAttribute(pos, 3));
   crowd.setAttribute("color", new BufferAttribute(col, 3));
-  scene.add(new Points(crowd, new PointsMaterial({ size: 0.24, vertexColors: true, blending: AdditiveBlending, depthWrite: false })));
-  for (const [color, x] of [["#2f77ee", -16], ["#f59207", 16]] as const) {
-    const l = new PointLight(color, 1100, 70);
-    l.position.set(x, -4, 8);
-    scene.add(l);
-  }
-  const key = new DirectionalLight("#cfe0ff", 2);
+  scene.add(new Points(crowd, new PointsMaterial({ size: 0.34, vertexColors: true, blending: AdditiveBlending, depthWrite: false })));
+  const key = new DirectionalLight("#cfe0ff", 2.2);
   key.position.set(4, 14, 12);
   scene.add(key);
+  await breathe();
+  const arena = createArena(scene, {
+    onGoal() { blueGoals = (blueGoals % 9) + 1; celebrating = true; faces[0].paint(); },
+    onKickoff() { celebrating = false; faces[0].paint(); },
+    onBoost,
+  });
 
   const composer = new EffectComposer(renderer, new WebGLRenderTarget(1, 1, { samples: 4, type: HalfFloatType }));
   composer.addPass(new RenderPass(scene, camera));
@@ -188,8 +196,15 @@ export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, b
   composer.addPass(new OutputPass());
 
   // Compilar los sombreadores aparte evita un tirón al aparecer.
-  await new Promise((r) => setTimeout(r));
+  await breathe();
+  renderer.setRenderTarget(composer.readBuffer); // con otro destino serían otros sombreadores
   await renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null);
+  for (const pass of composer.passes.slice(1)) { // el brillo y la salida, cada uno en su turno
+    await breathe();
+    pass.render(renderer, composer.writeBuffer, composer.readBuffer, 0, false);
+  }
+  await breathe();
 
   const sections = [...document.querySelectorAll<HTMLElement>("[data-face]")];
   let centers: number[] = [], poses = WIDE, view = [1, 1];
@@ -208,11 +223,13 @@ export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, b
   function pose() {
     const i = Math.min(Math.floor(turn), poses.length - 2), f = turn - i, a = poses[i], b = poses[i + 1];
     const mix = (k: keyof Pose) => a[k] + (b[k] - a[k]) * f;
-    camera.position.set(0, mix("cy"), mix("z"));
-    camera.lookAt(0, 0.2, 0);
+    camera.position.set(mix("cx"), mix("cy"), mix("z"));
+    camera.fov = mix("fov") + arena.speed * 5; // el juego también abre el plano al acelerar
+    camera.lookAt(0, mix("look"), 0);
     const [w, h] = view;
     camera.setViewOffset(w, h, -mix("x") * w, -mix("y") * h, w, h);
   }
+  let playAt: number | null = still ? null : 1.3; // el primer gol llega solo; los demás, con el botón
   function frame(now: number) {
     raf = 0;
     if (!visible) return;
@@ -222,15 +239,18 @@ export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, b
     const goal = wanted();
     turn = still ? goal : turn + (goal - turn) * (1 - Math.exp(-dt * 9));
     if (grab === null) { push += spin; spin *= 0.92; push *= Math.exp(-dt * 1.6); } // al soltarlo vuelve a su cara
-    const drop = still ? 0 : Math.pow(1 - Math.min(t / 2.4, 1), 4);
+    const drop = still ? 0 : Math.pow(1 - Math.min(t / 1.6, 1), 4);
     const sway = still ? 0 : Math.sin(t * 1.1) * 0.05 * Math.max(0, 1 - t / 5);
     const tilt = [-0.42, -0.14, 0.14, -0.3]; // de frente se lee; un poco girado se ve que es un cubo
     const i = Math.min(Math.floor(turn), 2), base = tilt[i] + (tilt[i + 1] - tilt[i]) * (turn - i);
     cube.rotation.y = base - (turn * Math.PI) / 2 + push + sway + drop * 2.2;
-    cube.position.y = 1.6 + drop * 24;
+    cube.position.y = 1.6 + drop * 20;
+    cube.position.z = poses[i].far + (poses[i + 1].far - poses[i].far) * (turn - i);
+    const playing = playAt !== null && arena.update(t - playAt);
+    if (playAt !== null && t > playAt && !playing) playAt = null;
     pose();
     composer.render();
-    if (grab !== null || (!still && t < 5) || Math.abs(goal - turn) > 0.0005 || Math.abs(push) > 0.0005 || Math.abs(spin) > 0.0005) wake();
+    if (playAt !== null || grab !== null || (!still && t < 5) || Math.abs(goal - turn) > 0.0005 || Math.abs(push) > 0.0005 || Math.abs(spin) > 0.0005) wake();
     else last = 0;
   }
   function wake() { if (!raf && visible) raf = requestAnimationFrame(frame); }
@@ -268,4 +288,13 @@ export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, b
   canvas.addEventListener("pointerup", release);
   canvas.addEventListener("pointercancel", release);
   canvas.classList.add("on");
+
+  return {
+    goal() {
+      if (playAt !== null) return;
+      if (still) { blueGoals = (blueGoals % 9) + 1; faces[0].paint(); }
+      else playAt = start ? (performance.now() - start) / 1000 : 0;
+      wake();
+    },
+  };
 }
