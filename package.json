@@ -1,0 +1,31 @@
+{
+  "name": "rl-pulse-landing-page",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Página de descarga de RL Match Pulse (roypara.com/pulse)",
+  "packageManager": "pnpm@11.2.2",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "demo": "node scripts/build-demo.mjs",
+    "deploy": "pnpm build && wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource-variable/sofia-sans": "^5.3.1",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^5.3.1",
+    "astro": "^7.5.2",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.176.2"
+  }
+}

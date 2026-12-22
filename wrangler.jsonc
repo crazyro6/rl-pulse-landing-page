@@ -1,0 +1,15 @@
+// Worker solo de archivos estáticos para roypara.com/pulse. Las rutas ganan al Worker del
+// portfolio, que sigue atendiendo el resto del dominio.
+{
+  "name": "rl-pulse-landing-page",
+  "compatibility_date": "2026-09-22",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "routes": [
+    { "pattern": "roypara.com/pulse", "zone_name": "roypara.com" },
+    { "pattern": "roypara.com/pulse/*", "zone_name": "roypara.com" }
+  ]
+}

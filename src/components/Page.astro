@@ -1,0 +1,205 @@
+---
+import Head from "./Head.astro";
+import { DOWNLOAD, REPO, getRelease } from "../lib/release";
+import { text, type Lang } from "../lib/text";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = text[lang];
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const url = (l: Lang) => new URL(`${base}/${l === "es" ? "" : "en/"}`, Astro.site).href;
+const other: Lang = lang === "es" ? "en" : "es";
+const release = await getRelease();
+const locale = lang === "es" ? "es-ES" : "en-US";
+const facts = [
+  t.free,
+  t.systems,
+  ...(release
+    ? [
+        `${(release.bytes / 1e6).toLocaleString(locale, { maximumFractionDigits: 1 })} MB`,
+        `v${release.version}, ${new Date(release.date).toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" })}`,
+      ]
+    : []),
+].join(" · ");
+const image = new URL(`${base}/og-${lang}.png`, Astro.site).href;
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "RL Match Pulse",
+  description: t.description,
+  url: url(lang),
+  image,
+  inLanguage: lang,
+  applicationCategory: "GameApplication",
+  operatingSystem: "Windows 10, Windows 11",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+  author: { "@type": "Person", name: "Roy Para", url: "https://roypara.com" },
+  ...(release && { softwareVersion: release.version }),
+};
+const path = String.raw`TAGame\Config\DefaultStatsAPI.ini`;
+const ini = "PacketSendRate=30\nPort=49123";
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <Head title={t.title} />
+    <meta name="description" content={t.description} />
+    <link rel="canonical" href={url(lang)} />
+    <link rel="alternate" hreflang="es" href={url("es")} />
+    <link rel="alternate" hreflang="en" href={url("en")} />
+    <link rel="alternate" hreflang="x-default" href={url("en")} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="RL Match Pulse" />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:url" content={url(lang)} />
+    <meta property="og:locale" content={lang === "es" ? "es_ES" : "en_US"} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </head>
+  <body data-base={base} data-board={JSON.stringify(t.board)}>
+    <a class="skip" href="#main">{t.skip}</a>
+    <canvas id="board" aria-hidden="true"></canvas>
+
+    <header class="top">
+      <span class="brand" translate="no"><img src={`${base}/logo.svg`} alt="" width="32" height="32" />RL Match Pulse</span>
+      <a href={REPO}>{t.code}</a>
+      <a href={`${base}/${other === "es" ? "" : "en/"}`} lang={other} hreflang={other}>{t.other}</a>
+    </header>
+
+    <main id="main">
+      <section class="act hero" data-face="0">
+        <h1>{t.h1}</h1>
+        <div>
+          <p>{t.lead}</p>
+          <a class="cta" href={DOWNLOAD}>{t.download}</a>
+          <p class="facts">{facts}<br />{t.unsigned} <a href="#windows">{t.unsignedLink}</a></p>
+        </div>
+      </section>
+
+      <section class="act side" data-face="1"><div><h2>{t.ranks.h}</h2><p>{t.ranks.p}</p></div></section>
+      <section class="act side right" data-face="2"><div><h2>{t.session.h}</h2><p>{t.session.p}</p></div></section>
+
+      <div class="ground turf">
+        <div class="in">
+          <section id="demo" aria-labelledby="demo-h">
+            <div class="demo-head"><h2 id="demo-h">{t.demo.h}</h2><p>{t.demo.p}</p></div>
+            <div class="pad" role="group" aria-label={t.demo.controls}>
+              <button type="button" class="blue" data-do="blue" data-said={t.demo.said.blue}>{t.demo.blue}</button>
+              <button type="button" class="orange" data-do="orange" data-said={t.demo.said.orange}>{t.demo.orange}</button>
+              <button type="button" data-do="save" data-said={t.demo.said.save}>{t.demo.save}</button>
+              <button type="button" data-do="end" data-said={t.demo.said.end}>{t.demo.end}</button>
+              <button type="button" data-do="again" data-said={t.demo.said.again}>{t.demo.again}</button>
+            </div>
+            <p class="sr" id="said" aria-live="polite" data-loading={t.demo.loading}></p>
+            <div class="screen">
+              <span aria-hidden="true">{t.demo.loading}</span>
+              <iframe id="app" src={`${base}/demo/?demo&lang=${lang}`} title={t.demo.frame} loading="lazy"></iframe>
+            </div>
+          </section>
+
+          <div class="halfway" aria-hidden="true"></div>
+
+          <section class="perf" aria-labelledby="perf-h">
+            <h2 id="perf-h">{t.perf.h}</h2>
+            <p>{t.perf.p}</p>
+            <dl class="bars">
+              <div><dt>{t.perf.open} <b>{t.perf.openV}</b></dt><dd aria-hidden="true"><i style="width:4.8%"></i></dd></div>
+              <div><dt>{t.perf.tray} <b>{t.perf.trayV}</b></dt><dd aria-hidden="true"><i style="width:0.1%"></i></dd></div>
+            </dl>
+            <p>{t.perf.more}</p>
+            <p class="how">{t.perf.how}</p>
+          </section>
+        </div>
+      </div>
+
+      <div class="ground flood">
+        <div class="in">
+          <section class="setup" aria-labelledby="setup-h">
+            <h2 id="setup-h">{t.setup.h}</h2>
+            <ol class="steps">
+              <li><div><h3>{t.setup.s1}</h3><p>{t.setup.s1p}</p></div></li>
+              <li>
+                <div>
+                  <h3>{t.setup.s2}</h3>
+                  <p>{t.setup.s2p}</p>
+                  <div class="code"><code translate="no">{path}</code></div>
+                  <p>{t.setup.s2q}</p>
+                  <div class="code">
+                    <code translate="no">{ini}</code>
+                    <button type="button" data-copy={ini} data-ok={t.setup.copied} data-fail={t.setup.failed} aria-live="polite">{t.setup.copyLines}</button>
+                  </div>
+                </div>
+              </li>
+              <li><div><h3>{t.setup.s3}</h3><p>{t.setup.s3p}</p></div></li>
+            </ol>
+            <div class="warn" id="windows"><h3>{t.warn.h}</h3><p>{t.warn.p}</p></div>
+          </section>
+
+          <section class="faq" aria-labelledby="faq-h">
+            <h2 id="faq-h">{t.faq.h}</h2>
+            <div>{t.faq.items.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div>
+          </section>
+        </div>
+      </div>
+
+      <section class="act end" data-face="3">
+        <div>
+          <h2>{t.end.h}</h2>
+          <p>{t.end.p}</p>
+          <a class="cta" href={DOWNLOAD}>{t.download}</a>
+          <p class="facts">{t.unsigned} <a href="#windows">{t.unsignedLink}</a></p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>{t.legal}</p>
+      <nav aria-label="RL Match Pulse">
+        <a href="https://roypara.com">{t.by}</a>
+        <a href={`${REPO}/releases`}>{t.versions}</a>
+      </nav>
+    </footer>
+
+    <script>
+      type Pulse = { goal(team: 0 | 1): void; stat(name: string): void; end(): void; newMatch(size: number): void };
+
+      // El 3D llega después del texto. Sin WebGL la página se queda igual, solo que sin él.
+      const canvas = document.querySelector<HTMLCanvasElement>("#board")!;
+      const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
+      idle(() => {
+        import("../lib/scoreboard")
+          .then((m) => m.mountScoreboard(canvas, JSON.parse(document.body.dataset.board!), document.body.dataset.base!))
+          .catch((err) => { console.warn("Sin videomarcador:", err); canvas.remove(); document.body.classList.add("flat"); });
+      });
+
+      const frame = document.querySelector<HTMLIFrameElement>("#app")!;
+      const said = document.querySelector<HTMLElement>("#said")!;
+      const actions: Record<string, (p: Pulse) => void> = {
+        blue: (p) => p.goal(0),
+        orange: (p) => p.goal(1),
+        save: (p) => p.stat("EpicSave"),
+        end: (p) => p.end(),
+        again: (p) => p.newMatch(6),
+      };
+      for (const b of document.querySelectorAll<HTMLButtonElement>("[data-do]")) {
+        b.addEventListener("click", () => {
+          const pulse = (frame.contentWindow as (Window & { pulse?: Pulse }) | null)?.pulse;
+          if (pulse) actions[b.dataset.do!](pulse);
+          said.textContent = pulse ? b.dataset.said! : said.dataset.loading!;
+        });
+      }
+
+      for (const b of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+        const label = b.textContent;
+        b.addEventListener("click", async () => {
+          b.textContent = await navigator.clipboard.writeText(b.dataset.copy!).then(() => b.dataset.ok!, () => b.dataset.fail!);
+          setTimeout(() => { b.textContent = label; }, 2500);
+        });
+      }
+    </script>
+  </body>
+</html>

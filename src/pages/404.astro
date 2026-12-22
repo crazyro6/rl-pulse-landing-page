@@ -1,0 +1,17 @@
+---
+import Head from "../components/Head.astro";
+import { text } from "../lib/text";
+---
+<!doctype html>
+<html lang="es">
+  <head><Head title="404 · RL Match Pulse" /><meta name="robots" content="noindex" /></head>
+  <body>
+    <main class="act end">
+      <div>
+        <h1>{text.es.notFound}</h1>
+        <p><a href="/pulse/">{text.es.back}</a></p>
+        <p lang="en">{text.en.notFound} <a href="/pulse/en/">{text.en.back}</a></p>
+      </div>
+    </main>
+  </body>
+</html>
