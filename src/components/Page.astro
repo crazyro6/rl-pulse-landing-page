@@ -1,7 +1,7 @@
 ---
 import Head from "./Head.astro";
 import { DOWNLOAD, REPO, getRelease } from "../lib/release";
-import { text, type Lang } from "../lib/text";
+import { EPIC, text, type Lang } from "../lib/text";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -158,7 +158,7 @@ const ini = "PacketSendRate=30\nPort=49123";
     </main>
 
     <footer class="foot">
-      <p>{t.legal}</p>
+      <p>{t.legal} <span lang="en">{EPIC}</span></p>
       <nav aria-label="RL Match Pulse">
         <a href="https://roypara.com">{t.by}</a>
         <a href={`${REPO}/releases`}>{t.versions}</a>

@@ -1,3 +1,7 @@
+// Literal de la política de contenido de fans de Epic (punto 1.10): no traducir ni retocar.
+export const EPIC =
+  "Portions of the materials used are trademarks and/or copyrighted works of Epic Games, Inc. All rights reserved by Epic. This material is not official and is not endorsed by Epic.";
+
 export type Lang = "es" | "en";
 
 const es = {
@@ -55,7 +59,7 @@ const es = {
     h: "Preguntas",
     items: [
       ["¿Me pueden banear?", "La app lee la Stats API, los datos que el propio juego ofrece en tu PC. No modifica el juego, no pulsa botones por ti y no toca la partida. Nadie más que Epic puede garantizarte nada sobre sus normas."],
-      ["¿De dónde salen los rangos?", "De tracker.gg, sin configurar nada. Si tienes una cuenta aprobada en Prime, otro servicio de datos, puedes usarla desde Ajustes. Si el rango de alguien no llega a la primera, la app lo vuelve a pedir."],
+      ["¿De dónde salen los rangos?", "De Prime, un servicio de datos de Rocket League. La app los pide sola al empezar la partida y te enseña el tier, la división y el MMR de cada jugador."],
       ["¿Qué sale de mi PC?", "Los identificadores de los jugadores de la partida, para consultar su rango. Tu historial se guarda solo en tu PC."],
       ["¿Funciona en Steam y en Epic?", "Sí, en PC con las dos. En consola no."],
       ["¿Veo el turbo del rival?", "No. El juego solo envía el de tu equipo mientras juegas."],
@@ -63,7 +67,7 @@ const es = {
     ],
   },
   end: { h: "Que empiece la partida.", p: "Un instalador de unos 4 MB, sin cuenta y sin anuncios." },
-  legal: "App no oficial, hecha por un aficionado. Ni Epic Games ni Psyonix la han creado, la patrocinan o la avalan. Rocket League y los iconos de rango son suyos.",
+  legal: "App no oficial, hecha por un aficionado. Epic Games no la ha creado ni la avala.",
   by: "Hecha por Roy Para",
   versions: "Todas las versiones",
   notFound: "Esta página no existe.", back: "Volver a RL Match Pulse",
@@ -124,7 +128,7 @@ const en: typeof es = {
     h: "Questions",
     items: [
       ["Can I get banned?", "The app reads the Stats API, the data the game itself offers on your PC. It doesn’t modify the game, press buttons for you or touch the match. Only Epic can promise you anything about its rules."],
-      ["Where do the ranks come from?", "From tracker.gg, with nothing to set up. If you have an approved account on Prime, another data service, you can use it from Settings. If someone’s rank doesn’t arrive first time, the app asks again."],
+      ["Where do the ranks come from?", "From Prime, a Rocket League data service. The app asks for them by itself when the match starts and shows you each player’s tier, division and MMR."],
       ["What leaves my PC?", "The IDs of the players in the match, to look up their rank. Your history is stored only on your PC."],
       ["Does it work on Steam and Epic?", "Yes, on PC with either one. Not on consoles."],
       ["Can I see the other team’s boost?", "No. The game only sends your own team’s while you play."],
@@ -132,7 +136,7 @@ const en: typeof es = {
     ],
   },
   end: { h: "Start the match.", p: "An installer of about 4 MB. No account, no ads." },
-  legal: "Unofficial, fan-made app. Neither Epic Games nor Psyonix created, sponsors or endorses it. Rocket League and the rank icons belong to them.",
+  legal: "Unofficial, fan-made app. Epic Games didn’t create it and doesn’t endorse it.",
   by: "Made by Roy Para",
   versions: "All versions",
   notFound: "This page doesn’t exist.", back: "Back to RL Match Pulse",

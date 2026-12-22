@@ -55,8 +55,8 @@ await build({
         if (file.endsWith('/src/App.jsx')) return patch(code, '"/logo.svg"', '"/pulse/demo/logo.svg"')
         if (file.endsWith('/src/demo.js')) return patch(patch(code, 'newMatch(4)', 'newMatch(6)'), 'Math.random() < 0.15 ? 0 : ', '') // la web promete que el MMR cambia
         if (file.endsWith('/src/i18n.js')) return patch(code, 'localStorage.getItem(KEY)', "new URLSearchParams(location.search).get('lang')")
-        // Los ajustes son de la app de escritorio: aquí no pintan nada.
-        if (file.endsWith('/src/index.css')) return `${code}\nnav.tabs .tab:nth-child(3) { display: none; }\n@media (max-width: 480px) { .conn, .sb-name { display: none !important; } }\n`
+        // Fuera los ajustes, que son de la app de escritorio, y el enlace al perfil de cada jugador.
+        if (file.endsWith('/src/index.css')) return `${code}\nnav.tabs .tab:nth-child(3), .pcard-link { display: none !important; }\n@media (max-width: 480px) { .conn, .sb-name { display: none !important; } }\n`
       },
       transformIndexHtml: (html) => html.replace('</head>', '<meta name="robots" content="noindex" /></head>').replace('/favicon.svg', '/pulse/demo/logo.svg'),
     },
