@@ -1,7 +1,7 @@
 ---
 import Download from "./Download.astro";
 import Head from "./Head.astro";
-import { REPO, getRelease } from "../lib/release";
+import { REPO, getRelease, releaseFacts } from "../lib/release";
 import { EPIC, text, type Lang } from "../lib/text";
 
 interface Props { lang: Lang }
@@ -12,17 +12,6 @@ const path = (l: Lang) => (l === "es" ? "/pulse/" : "/en/pulse/");
 const url = (l: Lang) => new URL(path(l), Astro.site).href;
 const other: Lang = lang === "es" ? "en" : "es";
 const release = await getRelease();
-const locale = lang === "es" ? "es-ES" : "en-US";
-const facts = [
-  t.free,
-  t.systems,
-  ...(release
-    ? [
-        `${(release.bytes / 1e6).toLocaleString(locale, { maximumFractionDigits: 1 })} MB`,
-        `v${release.version}, ${new Date(release.date).toLocaleDateString(locale, { dateStyle: "long", timeZone: "UTC" })}`,
-      ]
-    : [t.size]),
-].join(" · ");
 const image = new URL(`${base}/og-${lang}.png`, Astro.site).href;
 const schema = {
   "@context": "https://schema.org",
@@ -86,7 +75,7 @@ const ini = "PacketSendRate=30\nPort=49123";
         <div>
           <p>{t.lead}</p>
           <Download lang={lang} />
-          <p class="facts pc">{facts}<br />{t.unsigned} <a href="#windows">{t.unsignedLink}</a></p>
+          <p class="facts pc">{t.free} · {t.systems} · <span id="release">{release ? releaseFacts(release, lang) : t.size}</span> · <a href={`${REPO}/releases/latest`}>{t.release}</a><br />{t.unsigned} <a href="#windows">{t.unsignedLink}</a></p>
         </div>
       </section>
 
@@ -185,6 +174,9 @@ const ini = "PacketSendRate=30\nPort=49123";
     </footer>
 
     <script>
+      import { getRelease, releaseFacts } from "../lib/release";
+      getRelease().then((r) => { if (r) document.querySelector("#release")!.textContent = releaseFacts(r, document.documentElement.lang); });
+
       type Pulse = { goal(team: 0 | 1): void; stat(name: string): void; end(): void; newMatch(size?: number): void };
 
       // El 3D llega después del texto. Sin WebGL la página se queda igual, solo que sin él.

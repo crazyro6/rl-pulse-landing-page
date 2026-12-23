@@ -81,6 +81,7 @@ const es = {
   legal: "App no oficial, hecha por un aficionado. Algunos de los materiales son marcas u obras con derechos de autor de Epic Games, Inc. Todos los derechos reservados por Epic. Este material no es oficial y no está avalado por Epic.",
   legalOriginal: "Aviso original de Epic, en inglés:",
   by: "Hecha por Roy Para",
+  release: "Ver en GitHub",
   versions: "Todas las versiones",
   notFound: "Esta página no existe.", back: "Volver a RL Match Pulse",
 };
@@ -162,6 +163,7 @@ const en: typeof es = {
   legal: "Unofficial, fan-made app. Epic Games didn’t create it and doesn’t endorse it.",
   legalOriginal: "",
   by: "Made by Roy Para",
+  release: "View on GitHub",
   versions: "All versions",
   notFound: "This page doesn’t exist.", back: "Back to RL Match Pulse",
 };
