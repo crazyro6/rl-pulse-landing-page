@@ -90,7 +90,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .perf { margin-top: clamp(5rem, 9vw, 8rem); }
 .bars { margin: 2.5rem 0 2rem; display: grid; gap: 1.75rem; }
 .bars dt { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; }
-.bars b { font-variant-numeric: tabular-nums; }
+.perf h3 { margin-top: 3.5rem; }
+.bars b { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bars dd { margin: 0.5rem 0 0; height: 28px; background: oklch(1 0 0 / 0.1); }
 .bars i { display: block; height: 100%; min-width: 2px; background: #fff; }
 .how { font-size: 1rem; }

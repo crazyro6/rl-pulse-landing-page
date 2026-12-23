@@ -39,6 +39,7 @@ const schema = {
   ...(release && { softwareVersion: release.version }),
 };
 const file = String.raw`TAGame\Config\DefaultStatsAPI.ini`;
+const userFile = String.raw`${t.setup.docs}\My Games\Rocket League\TAGame\Config\TAStatsAPI.ini`; // si existe, el juego lee este antes
 const ini = "PacketSendRate=30\nPort=49123";
 ---
 <!doctype html>
@@ -114,11 +115,18 @@ const ini = "PacketSendRate=30\nPort=49123";
             <h2 id="perf-h">{t.perf.h}</h2>
             <p>{t.perf.p}</p>
             <dl class="bars">
-              <div><dt>{t.perf.open} <b>{t.perf.openV}</b></dt><dd aria-hidden="true"><i style="width:4.8%"></i></dd></div>
+              <div><dt>{t.perf.open} <b>{t.perf.openV}</b></dt><dd aria-hidden="true"><i style="width:2.6%"></i></dd></div>
               <div><dt>{t.perf.tray} <b>{t.perf.trayV}</b></dt><dd aria-hidden="true"><i style="width:0.1%"></i></dd></div>
             </dl>
             <p>{t.perf.more}</p>
             <p class="how">{t.perf.how}</p>
+            <h3>{t.perf.vs.h}</h3>
+            <p>{t.perf.vs.p}</p>
+            <dl class="bars">
+              <div><dt>{t.perf.vs.us} <b>{t.perf.vs.usV}</b></dt><dd aria-hidden="true"><i style="width:2.6%"></i></dd></div>
+              <div><dt>{t.perf.vs.them} <b>{t.perf.vs.themV}</b></dt><dd aria-hidden="true"><i style="width:12.2%"></i></dd></div>
+            </dl>
+            <p class="how">{t.perf.vs.how}</p>
           </section>
         </div>
       </div>
@@ -134,6 +142,8 @@ const ini = "PacketSendRate=30\nPort=49123";
                   <h3>{t.setup.s2}</h3>
                   <p>{t.setup.s2p}</p>
                   <div class="code"><code translate="no">{file}</code></div>
+                  <p>{t.setup.s2alt}</p>
+                  <div class="code"><code translate="no">{userFile}</code></div>
                   <p>{t.setup.s2q}</p>
                   <div class="code">
                     <code translate="no">{ini}</code>

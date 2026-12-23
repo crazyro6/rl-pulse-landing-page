@@ -22,5 +22,4 @@ Antes de publicar:
 1. Crear la primera release de la app con un archivo llamado `RL-Match-Pulse-setup.exe`. El botón
    apunta a la última; versión, fecha y tamaño se leen de GitHub al compilar, así que después de
    cada release hay que recompilar (deploy hook).
-2. Repetir la medida de rendimiento con el juego real.
-3. Enlazarla desde la portada de `roypara.com` y añadirla a su sitemap.
+2. Enlazarla desde la portada de `roypara.com` y añadirla a su sitemap.

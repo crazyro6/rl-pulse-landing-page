@@ -22,7 +22,7 @@ const TAURI = `
   export class Channel {}
   export const invoke = async () => null
   export const fetch = async () => { throw new Error('demo') }
-  export const openUrl = () => {}
+  export const openUrl = () => {}, revealItemInDir = () => {}
   export const getVersion = async () => ''
   export const enable = async () => {}, disable = async () => {}, isEnabled = async () => false
 `
