@@ -38,7 +38,7 @@ const SMALL = `
 .fit, .fit body { overflow: hidden; }
 .fit #root, .fit body { min-height: 0; }
 @media (max-width: 480px) {
-  .conn, .sb-name, .feed, .pcard-career, .pcard-plat, .pcard-stats, .boost, .me-btn:not(.on) { display: none !important; }
+  .conn, .sb-name, .feed, .pcard-career, .pcard-plat, .pcard-link, .pcard-stats, .boost, .me-btn:not(.on) { display: none !important; }
   .app { padding: 10px 12px 14px; }
   .topbar { gap: 10px; padding-bottom: 12px; }
   .brand, .brand b { font-size: 0; }
@@ -85,8 +85,10 @@ await build({
           return patch(code, at, '  if (active && track && session.mmrActivePlaylist !== playlistId) commit({ ...session, mmrActivePlaylist: playlistId })\n' + at)
         }
         if (file.endsWith('/src/i18n.js')) return patch(code, 'localStorage.getItem(KEY)', "new URLSearchParams(location.search).get('lang')")
-        // Fuera los ajustes, que son de la app de escritorio, y el enlace al perfil de cada jugador.
-        if (file.endsWith('/src/index.css')) return `${code}\nnav.tabs .tab:nth-child(3), .pcard-link { display: none !important; }\n`
+        // «Cambiar de jugador» lleva a los ajustes, que aquí no están.
+        if (file.endsWith('/components/Profile.jsx')) return patch(code, `<button type="button" className="btn" onClick={onChangePlayer}>{t('prof.change')}</button>`, 'null')
+        // Fuera los ajustes, que son de la app de escritorio, y el enlace a Tracker: los jugadores son inventados.
+        if (file.endsWith('/src/index.css')) return `${code}\nnav.tabs .tab:nth-child(4), .profile .phead a.btn { display: none !important; }\n`
         if (file.endsWith('/src/App.css')) return code + SMALL
       },
       transformIndexHtml: (html) => html.replace('</head>', '<meta name="robots" content="noindex" /></head>').replace('/favicon.svg', '/pulse/demo/logo.svg'),
