@@ -202,7 +202,7 @@ export async function mountScoreboard(canvas: HTMLCanvasElement, words: Words, b
     const y = scrollY + innerHeight * (strip.matches ? 0.58 : 0.5); // el centro de donde se lee
     let i = 0;
     while (i < centers.length - 1 && y > centers[i + 1]) i++;
-    if (i === centers.length - 1) return i;
+    if (i >= centers.length - 1) return i; // también antes de la primera medida, con centers vacío
     const p = Math.min(Math.max((y - centers[i]) / (centers[i + 1] - centers[i]), 0), 1);
     const e = Math.min(Math.max((p - 0.15) / 0.7, 0), 1); // se detiene un momento en cada cara
     return i + e * e * (3 - 2 * e);
