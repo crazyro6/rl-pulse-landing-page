@@ -1,7 +1,7 @@
 ---
 import Download from "./Download.astro";
 import Head from "./Head.astro";
-import { REPO, getRelease, releaseFacts } from "../lib/release";
+import { KOFI, REPO, getRelease, releaseFacts } from "../lib/release";
 import { EPIC, text, type Lang } from "../lib/text";
 
 interface Props { lang: Lang }
@@ -170,6 +170,7 @@ const ini = "PacketSendRate=30\nPort=49123";
       <nav aria-label="RL Match Pulse">
         <a href="https://roypara.com">{t.by}</a>
         <a href={`${REPO}/releases`}>{t.versions}</a>
+        <a href={KOFI}>{t.coffee}</a>
       </nav>
     </footer>
 
