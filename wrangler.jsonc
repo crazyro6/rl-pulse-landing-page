@@ -3,6 +3,8 @@
 {
   "name": "rl-pulse-landing-page",
   "compatibility_date": "2026-09-22",
+  // Sin este bloque fallan las compilaciones de prueba que hace Cloudflare en cada rama.
+  "previews": {},
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
