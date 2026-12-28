@@ -1,6 +1,7 @@
 // Última versión publicada, leída de GitHub al compilar y otra vez al abrir la página, para que una
 // release nueva salga sin recompilar. Si falla devuelve null y se queda lo que ya hubiera.
 export const REPO = "https://github.com/crazyro6/Rocket-League-Live-Dashboard";
+export const KOFI = "https://ko-fi.com/roypara";
 const FILE = "RL-Match-Pulse-setup.exe";
 export const DOWNLOAD = `${REPO}/releases/latest/download/${FILE}`;
 
