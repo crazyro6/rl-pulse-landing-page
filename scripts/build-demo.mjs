@@ -21,6 +21,7 @@ const { default: react } = await load('@vitejs/plugin-react')
 const TAURI = `
   export class Channel {}
   export const invoke = async () => null
+  export const listen = async () => () => {}
   export const fetch = async () => { throw new Error('demo') }
   export const openUrl = () => {}, revealItemInDir = () => {}
   export const getVersion = async () => ''
