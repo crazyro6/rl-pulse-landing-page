@@ -57,9 +57,9 @@ const es = {
     s1: "Instálala", s1p: "Abre el instalador que has descargado. No necesitas cuenta ni nada más.",
     s2: "Activa los datos del juego", s2p: "Con Rocket League cerrado, abre este archivo de la carpeta donde lo tienes instalado:",
     s2alt: "Si el juego ya ha creado este otro en tus documentos, cambia ese en su lugar:", docs: "Documentos",
-    s2q: "Y deja así estas dos líneas:",
+    s2q: "Busca PacketSendRate, cambia el 0 por 30 y guarda. Lo demás déjalo como está:",
     s3: "Entra en una partida", s3p: "Abre el juego y la app. Se conecta sola en cuanto empieza la partida.",
-    copied: "Copiado", copyLines: "Copiar las dos líneas", failed: "No se ha podido copiar",
+    failed: "No se ha podido copiar",
   },
   warn: {
     h: "Si Windows te avisa",
@@ -140,9 +140,9 @@ const en: typeof es = {
     s1: "Install it", s1p: "Open the installer you downloaded. No account, nothing else to set up.",
     s2: "Turn on the game’s data", s2p: "With Rocket League closed, open this file in the folder where the game is installed:",
     s2alt: "If the game has already created this one in your documents, edit it instead:", docs: "Documents",
-    s2q: "And set these two lines:",
+    s2q: "Find PacketSendRate, change the 0 to 30 and save. Leave the rest as it is:",
     s3: "Join a match", s3p: "Open the game and the app. It connects by itself as soon as the match starts.",
-    copied: "Copied", copyLines: "Copy both lines", failed: "Couldn’t copy",
+    failed: "Couldn’t copy",
   },
   warn: {
     h: "If Windows warns you",
