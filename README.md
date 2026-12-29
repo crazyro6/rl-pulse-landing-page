@@ -1,6 +1,6 @@
 # Página de RL Match Pulse
 
-La web de descarga de [RL Match Pulse](https://github.com/crazyro6/Rocket-League-Live-Dashboard),
+La web de descarga de [RL Match Pulse](https://github.com/crazyro6/rl-match-pulse),
 en `roypara.com/pulse/` (español) y `roypara.com/en/pulse/` (inglés). Astro estático y three.js.
 
 - `pnpm install` y `pnpm dev`: abre <http://localhost:4321/pulse/>.
