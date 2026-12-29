@@ -29,7 +29,7 @@ const schema = {
 };
 const file = String.raw`TAGame\Config\DefaultStatsAPI.ini`;
 const userFile = String.raw`${t.setup.docs}\My Games\Rocket League\TAGame\Config\TAStatsAPI.ini`; // si existe, el juego lee este antes
-const ini = "PacketSendRate=30\nPort=49123";
+const ini = "PacketSendRate=30"; // viene en 0; Port ya viene puesto
 ---
 <!doctype html>
 <html lang={lang}>
@@ -136,7 +136,6 @@ const ini = "PacketSendRate=30\nPort=49123";
                   <p>{t.setup.s2q}</p>
                   <div class="code">
                     <code translate="no">{ini}</code>
-                    <button type="button" class="key" data-copy={ini} data-ok={t.setup.copied} data-fail={t.setup.failed} aria-live="polite">{t.setup.copyLines}</button>
                   </div>
                 </div>
               </li>
@@ -227,14 +226,6 @@ const ini = "PacketSendRate=30\nPort=49123";
           if (navigator.share) return void navigator.share({ title: "RL Match Pulse", url }).catch(() => {}); // cancelar no es un error
           label.textContent = await navigator.clipboard.writeText(url).then(() => b.dataset.copied!, () => b.dataset.fail!);
           setTimeout(() => { label.textContent = send; }, 2500);
-        });
-      }
-
-      for (const b of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
-        const label = b.textContent;
-        b.addEventListener("click", async () => {
-          b.textContent = await navigator.clipboard.writeText(b.dataset.copy!).then(() => b.dataset.ok!, () => b.dataset.fail!);
-          setTimeout(() => { b.textContent = label; }, 2500);
         });
       }
     </script>
