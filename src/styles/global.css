@@ -125,6 +125,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .foot .fine { margin-top: 0.6rem; font-size: 0.875rem; }
 .foot nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
 .foot nav a { min-height: 44px; display: inline-flex; align-items: center; }
+/* El botón de Ko-fi, con sus colores y su taza; el suyo es una imagen solo en inglés. */
+.foot nav .kofi { gap: 0.5rem; padding: 0 1rem 0 0.75rem; border-radius: 11px; background: #ff6433; color: #fff; font-weight: 700; white-space: nowrap; text-decoration: none; }
 
 @media (min-width: 60rem) {
   .demo-head { grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); align-items: end; }
