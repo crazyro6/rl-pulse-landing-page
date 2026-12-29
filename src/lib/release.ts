@@ -1,6 +1,6 @@
 // Última versión publicada, leída de GitHub al compilar y otra vez al abrir la página, para que una
 // release nueva salga sin recompilar. Si falla devuelve null y se queda lo que ya hubiera.
-export const REPO = "https://github.com/crazyro6/Rocket-League-Live-Dashboard";
+export const REPO = "https://github.com/crazyro6/rl-match-pulse";
 export const KOFI = "https://ko-fi.com/roypara";
 const FILE = "RL-Match-Pulse-setup.exe";
 export const DOWNLOAD = `${REPO}/releases/latest/download/${FILE}`;
@@ -13,7 +13,7 @@ export const getRelease = () => (cache ??= load());
 
 async function load(): Promise<Release | null> {
   try {
-    const res = await fetch("https://api.github.com/repos/crazyro6/Rocket-League-Live-Dashboard/releases/latest", {
+    const res = await fetch("https://api.github.com/repos/crazyro6/rl-match-pulse/releases/latest", {
       signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

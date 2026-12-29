@@ -1,5 +1,5 @@
 // Compila la app de escritorio para la web (public/pulse/demo), con su modo demo y sin Tauri.
-//   pnpm demo <carpeta de Rocket-League-Live-Dashboard>   (con sus node_modules instalados)
+//   pnpm demo <carpeta de rl-match-pulse>   (con sus node_modules instalados)
 // Necesita Rust con `rustup target add wasm32-unknown-unknown`: la partida la lleva core/, que aquí va
 // en WebAssembly. No escribe nada en la carpeta de la app, salvo core/Cargo.lock.
 import { execFileSync } from 'node:child_process'
@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const app = resolve(process.argv[2] ?? '')
 if (!process.argv[2] || !existsSync(join(app, 'src/demo.js'))) {
-  console.error('Uso: pnpm demo <carpeta de Rocket-League-Live-Dashboard>')
+  console.error('Uso: pnpm demo <carpeta de rl-match-pulse>')
   process.exit(1)
 }
 const out = join(dirname(fileURLToPath(import.meta.url)), '../public/pulse/demo')
