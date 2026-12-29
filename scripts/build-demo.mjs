@@ -1,8 +1,12 @@
 // Compila la app de escritorio para la web (public/pulse/demo), con su modo demo y sin Tauri.
 //   pnpm demo <carpeta de Rocket-League-Live-Dashboard>   (con sus node_modules instalados)
-// No escribe nada en la carpeta de la app.
-import { cpSync, existsSync, mkdirSync } from 'node:fs'
+// Necesita Rust con `rustup target add wasm32-unknown-unknown`: la partida la lleva core/, que aquí va
+// en WebAssembly. No escribe nada en la carpeta de la app, salvo core/Cargo.lock.
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -17,19 +21,37 @@ const load = async (name) => import(pathToFileURL(require.resolve(name)))
 const { build } = await load('vite')
 const { default: react } = await load('@vitejs/plugin-react')
 
-// Lo que en la app hace Rust, aquí no hace nada.
+// core/, sin nada de Tauri.
+const target = join(tmpdir(), 'pulse-demo-core')
+execFileSync('cargo', ['rustc', '--release', '--target', 'wasm32-unknown-unknown', '--lib', '--crate-type', 'cdylib', '--target-dir', target], { cwd: join(app, 'core'), stdio: 'inherit' })
+const core = readFileSync(join(target, 'wasm32-unknown-unknown/release/rl_core.wasm'))
+// Con la huella en el nombre, como el resto: el navegador no mezcla versiones.
+const coreFile = `assets/core-${createHash('sha256').update(core).digest('hex').slice(0, 8)}.wasm`
+
+// En la app, la orden «demo» la contesta Rust; aquí, el mismo código en WebAssembly (core/src/wasm.rs).
+// Lo demás de Tauri no hace nada.
 const TAURI = `
+  const wasm = fetch(import.meta.env.BASE_URL + '${coreFile}').then((r) => WebAssembly.instantiateStreaming(r)).then((w) => w.instance.exports)
+  async function demo({ request, now }) {
+    const { memory, alloc, call } = await wasm
+    const text = new TextEncoder().encode(JSON.stringify(request))
+    const ptr = alloc(text.length)
+    new Uint8Array(memory.buffer, ptr, text.length).set(text)
+    const at = BigInt.asUintN(64, call(ptr, text.length, now))
+    const { Ok, Err } = JSON.parse(new TextDecoder().decode(new Uint8Array(memory.buffer, Number(at >> 32n), Number(at & 0xffffffffn))))
+    if (Err) throw new Error(Err)
+    return Ok
+  }
   export class Channel {}
-  export const invoke = async () => null
+  export const invoke = async (command, args) => (command === 'demo' ? demo(args) : null)
   export const listen = async () => () => {}
-  export const fetch = async () => { throw new Error('demo') }
   export const openUrl = () => {}, revealItemInDir = () => {}
   export const getVersion = async () => ''
   export const enable = async () => {}, disable = async () => {}, isEnabled = async () => false
 `
 // Los botones viven en la landing, que llama a window.pulse.
 const PANEL = `
-  import { demo } from '../demo'
+  import { demo } from '../live'
   let size = 6
   window.pulse = { ...demo, newMatch(n = size) { size = n; demo.newMatch(n) } }
   export default () => null
@@ -78,13 +100,8 @@ await build({
           const tabs = patch(code, 'setPlaylistPick(p.id === detectedPlaylistId ? null : p.id)', 'window.pulse.newMatch({ 10: 2, 11: 4, 13: 6 }[p.id])')
           return patch(tabs, '"/logo.svg"', '"/pulse/demo/logo.svg"')
         }
-        if (file.endsWith('/src/demo.js')) return patch(patch(patch(code, 'newMatch(4)', 'newMatch(6)'), 'if (st) leave()', ''), // cambiar de modo no es abandonar
-           'Math.random() < 0.15 ? 0 : ', '') // la web promete que el MMR cambia
-        // Al volver a un modo ya jugado, el panel de sesión se quedaba con el anterior.
-        if (file.endsWith('/src/session.js')) {
-          const at = '  if (track ? track.current === mmr'
-          return patch(code, at, '  if (active && track && session.mmrActivePlaylist !== playlistId) commit({ ...session, mmrActivePlaylist: playlistId })\n' + at)
-        }
+        // Se empieza con un 3v3, y como se espera en la web: el MMR cambia siempre y pasar a otro modo no es abandonar.
+        if (file.endsWith('/src/live.js')) return patch(code, 'size: 4, web: false', 'size: 6, web: true')
         if (file.endsWith('/src/i18n.js')) return patch(code, 'localStorage.getItem(KEY)', "new URLSearchParams(location.search).get('lang')")
         // «Cambiar de jugador» lleva a los ajustes, que aquí no están.
         if (file.endsWith('/components/Profile.jsx')) return patch(code, `<button type="button" className="btn" onClick={onChangePlayer}>{t('prof.change')}</button>`, 'null')
@@ -100,4 +117,5 @@ await build({
 })
 mkdirSync(join(out, 'ranks'), { recursive: true })
 cpSync(join(app, 'public/ranks'), join(out, 'ranks'), { recursive: true })
+writeFileSync(join(out, coreFile), core)
 cpSync(join(app, 'public/logo.svg'), join(out, 'logo.svg'))
