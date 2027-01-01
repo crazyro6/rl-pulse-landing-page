@@ -61,17 +61,18 @@ const SMALL = `
 .fit, .fit body { overflow: hidden; }
 .fit #root, .fit body { min-height: 0; }
 @media (max-width: 480px) {
-  .conn, .sb-name, .feed, .pcard-career, .pcard-plat, .pcard-link, .pcard-stats, .boost, .me-btn:not(.on) { display: none !important; }
+  .conn, .feed, .pcard-career, .pcard-plat, .pcard-link, .pcard-stats, .boost, .me-btn:not(.on) { display: none !important; }
   .app { padding: 10px 12px 14px; }
   .topbar { gap: 10px; padding-bottom: 12px; }
   .brand, .brand b { font-size: 0; }
-  .scoreboard { padding: 12px 20px; }
+  .sb-team { min-height: 64px; }
   .live, .teams { gap: 10px; }
   .team { gap: 6px; }
-  .pcard { grid-template-columns: 36px minmax(0, 1fr); gap: 10px; padding: 7px 12px 7px 10px; }
-  .pcard-rank { width: 36px; height: 36px; }
+  .pcard { --plate: 50px; gap: 22px; padding: 7px 12px 7px 4px; }
+  .pcard::before { clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+  .pcard-rank { grid-row: auto; width: 36px; height: 36px; }
   .me-btn { min-height: 0; padding: 0 8px; }
-  .pcard-rankline { flex-wrap: nowrap; white-space: nowrap; }
+  .pcard-rankline { flex-wrap: nowrap; gap: 6px; white-space: nowrap; }
   .pcard-tier { font-size: 14px; }
 }
 `
